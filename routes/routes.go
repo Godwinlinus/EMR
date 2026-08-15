@@ -1,0 +1,52 @@
+// Package routes wires every module's routes onto the Fiber app under
+// /api/v1 (spec section 23), plus the unauthenticated health endpoints.
+package routes
+
+import (
+	"github.com/gofiber/fiber/v2"
+	"github.com/jmoiron/sqlx"
+
+	"emr-backend/internal/allergies"
+	"emr-backend/internal/appointments"
+	"emr-backend/internal/auth"
+	clinicalnotes "emr-backend/internal/clinical_notes"
+	"emr-backend/internal/diagnoses"
+	"emr-backend/internal/encounters"
+	medicalhistory "emr-backend/internal/medical_history"
+	"emr-backend/internal/patients"
+	"emr-backend/internal/roles"
+	"emr-backend/internal/users"
+	"emr-backend/internal/vitals"
+)
+
+type Handlers struct {
+	Auth           *auth.Handler
+	Users          *users.Handler
+	Roles          *roles.Handler
+	Patients       *patients.Handler
+	Appointments   *appointments.Handler
+	Encounters     *encounters.Handler
+	Vitals         *vitals.Handler
+	Diagnoses      *diagnoses.Handler
+	ClinicalNotes  *clinicalnotes.Handler
+	MedicalHistory *medicalhistory.Handler
+	Allergies      *allergies.Handler
+}
+
+func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
+	registerHealth(app, db)
+
+	api := app.Group("/api/v1")
+
+	auth.RegisterRoutes(api, h.Auth)
+	users.RegisterRoutes(api, h.Users, jwtSecret)
+	roles.RegisterRoutes(api, h.Roles, jwtSecret)
+	patients.RegisterRoutes(api, h.Patients, jwtSecret)
+	appointments.RegisterRoutes(api, h.Appointments, jwtSecret)
+	encounters.RegisterRoutes(api, h.Encounters, jwtSecret)
+	vitals.RegisterRoutes(api, h.Vitals, jwtSecret)
+	diagnoses.RegisterRoutes(api, h.Diagnoses, jwtSecret)
+	clinicalnotes.RegisterRoutes(api, h.ClinicalNotes, jwtSecret)
+	medicalhistory.RegisterRoutes(api, h.MedicalHistory, jwtSecret)
+	allergies.RegisterRoutes(api, h.Allergies, jwtSecret)
+}
