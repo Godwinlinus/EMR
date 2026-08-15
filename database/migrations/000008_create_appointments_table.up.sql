@@ -1,0 +1,26 @@
+CREATE TABLE appointments (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    provider_id BIGINT UNSIGNED NOT NULL,
+    appointment_type VARCHAR(50) NOT NULL,
+    scheduled_start DATETIME NOT NULL,
+    scheduled_end DATETIME NOT NULL,
+    status ENUM('scheduled', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show') NOT NULL DEFAULT 'scheduled',
+    reason VARCHAR(500) NULL,
+    notes TEXT NULL,
+    cancelled_at DATETIME NULL,
+    cancelled_by BIGINT UNSIGNED NULL,
+    cancellation_reason VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_appointments_patient FOREIGN KEY (patient_id) REFERENCES patients(id),
+    CONSTRAINT fk_appointments_provider FOREIGN KEY (provider_id) REFERENCES users(id),
+    CONSTRAINT fk_appointments_created_by FOREIGN KEY (created_by) REFERENCES users(id),
+    CONSTRAINT fk_appointments_cancelled_by FOREIGN KEY (cancelled_by) REFERENCES users(id),
+    KEY idx_appointments_patient (patient_id),
+    -- Powers both the doctor-schedule view and the double-booking check,
+    -- which scans this provider's appointments for the requested day.
+    KEY idx_appointments_provider_time (provider_id, scheduled_start),
+    KEY idx_appointments_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

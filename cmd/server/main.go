@@ -1,0 +1,148 @@
+package main
+
+import (
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+
+	"emr-backend/config"
+	"emr-backend/database"
+	"emr-backend/internal/allergies"
+	"emr-backend/internal/appointments"
+	"emr-backend/internal/audit"
+	"emr-backend/internal/auth"
+	clinicalnotes "emr-backend/internal/clinical_notes"
+	"emr-backend/internal/diagnoses"
+	"emr-backend/internal/encounters"
+	medicalhistory "emr-backend/internal/medical_history"
+	"emr-backend/internal/patients"
+	"emr-backend/internal/roles"
+	"emr-backend/internal/users"
+	"emr-backend/internal/vitals"
+	"emr-backend/middleware"
+	"emr-backend/pkg/logger"
+	"emr-backend/routes"
+)
+
+func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		panic(err)
+	}
+
+	log := logger.New(cfg.LogLevel, cfg.AppEnv)
+
+	db, err := config.NewDB(cfg)
+	if err != nil {
+		log.Fatal().Err(err).Msg("failed to connect to database")
+	}
+	defer db.Close()
+
+	// Safe to run on every boot: a no-op once the schema is current, and the
+	// project explicitly requires every schema change to go through a
+	// version-controlled migration rather than manual DDL (spec section 31).
+	if err := database.MigrateUp(db.DB, cfg.DBName); err != nil {
+		log.Fatal().Err(err).Msg("failed to run migrations")
+	}
+	log.Info().Msg("database migrations up to date")
+
+	auditSvc := audit.NewService(db, log)
+
+	usersRepo := users.NewRepository(db)
+	usersSvc := users.NewService(usersRepo, auditSvc)
+	usersHandler := users.NewHandler(usersSvc)
+
+	rolesRepo := roles.NewRepository(db)
+	rolesHandler := roles.NewHandler(rolesRepo)
+
+	authRepo := auth.NewRepository(db)
+	authSvc := auth.NewService(authRepo, usersRepo, auditSvc, cfg.JWTSecret, cfg.JWTAccessExpiry, cfg.JWTRefreshExpiry)
+	authHandler := auth.NewHandler(authSvc)
+
+	patientsRepo := patients.NewRepository(db)
+	patientsSvc := patients.NewService(patientsRepo, auditSvc)
+	patientsHandler := patients.NewHandler(patientsSvc)
+
+	appointmentsRepo := appointments.NewRepository(db)
+	appointmentsSvc := appointments.NewService(appointmentsRepo, auditSvc)
+	appointmentsHandler := appointments.NewHandler(appointmentsSvc)
+
+	encountersRepo := encounters.NewRepository(db)
+	encountersSvc := encounters.NewService(encountersRepo, auditSvc)
+	encountersHandler := encounters.NewHandler(encountersSvc)
+
+	vitalsRepo := vitals.NewRepository(db)
+	vitalsSvc := vitals.NewService(vitalsRepo, auditSvc)
+	vitalsHandler := vitals.NewHandler(vitalsSvc)
+
+	diagnosesRepo := diagnoses.NewRepository(db)
+	diagnosesSvc := diagnoses.NewService(diagnosesRepo, auditSvc)
+	diagnosesHandler := diagnoses.NewHandler(diagnosesSvc)
+
+	clinicalNotesRepo := clinicalnotes.NewRepository(db)
+	clinicalNotesSvc := clinicalnotes.NewService(clinicalNotesRepo, auditSvc)
+	clinicalNotesHandler := clinicalnotes.NewHandler(clinicalNotesSvc)
+
+	medicalHistoryRepo := medicalhistory.NewRepository(db)
+	medicalHistorySvc := medicalhistory.NewService(medicalHistoryRepo, auditSvc)
+	medicalHistoryHandler := medicalhistory.NewHandler(medicalHistorySvc)
+
+	allergiesRepo := allergies.NewRepository(db)
+	allergiesSvc := allergies.NewService(allergiesRepo, auditSvc)
+	allergiesHandler := allergies.NewHandler(allergiesSvc)
+
+	app := fiber.New(fiber.Config{
+		AppName:               cfg.AppName,
+		ErrorHandler:          middleware.NewErrorHandler(log),
+		DisableStartupMessage: cfg.AppEnv == "production",
+	})
+
+	app.Use(middleware.RequestID())
+	app.Use(middleware.Recovery(log))
+	app.Use(middleware.Logger(log))
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: cfg.CORSOrigins,
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
+		AllowMethods: "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+	}))
+
+	routes.Register(app, db, routes.Handlers{
+		Auth:           authHandler,
+		Users:          usersHandler,
+		Roles:          rolesHandler,
+		Patients:       patientsHandler,
+		Appointments:   appointmentsHandler,
+		Encounters:     encountersHandler,
+		Vitals:         vitalsHandler,
+		Diagnoses:      diagnosesHandler,
+		ClinicalNotes:  clinicalNotesHandler,
+		MedicalHistory: medicalHistoryHandler,
+		Allergies:      allergiesHandler,
+	}, cfg.JWTSecret)
+
+	go func() {
+		log.Info().Str("addr", cfg.Addr()).Msg("starting server")
+		if err := app.Listen(cfg.Addr()); err != nil {
+			log.Fatal().Err(err).Msg("server stopped")
+		}
+	}()
+
+	// Graceful shutdown: let in-flight requests finish instead of dropping
+	// them when the process receives SIGINT/SIGTERM.
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	<-quit
+
+	log.Info().Msg("shutting down server")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := app.ShutdownWithContext(ctx); err != nil {
+		log.Error().Err(err).Msg("error during shutdown")
+	}
+}

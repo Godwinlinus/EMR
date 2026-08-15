@@ -1,1 +1,262 @@
-# EMR
+# EMR Backend
+
+Go + Fiber + MySQL modular monolith for a LAN-first Electronic Medical
+Records system.
+
+**Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
+vitals, diagnoses, clinical notes, medical history, allergies),
+Appointments.
+**Not implemented:** Laboratory, Pharmacy, Billing, Admissions, Inventory,
+Reports, WebSockets, Deployment.
+
+## Stack
+
+- Go 1.26, Fiber v2, MySQL 8
+- `sqlx`, `golang-jwt/jwt/v5`, `bcrypt`
+- Hand-rolled SQL migration runner (`database/migrate.go`) — no external migration library
+- `zerolog`
+
+## Layout
+
+```
+cmd/server/       API entrypoint
+cmd/seed/         one-shot seed runner
+config/           env config + DB connection pool
+database/         migration runner, migrations/, seeds/
+internal/         one package per module, each: handler -> service -> repository
+middleware/       request id, logging, recovery, auth, rbac, error handler
+pkg/              response envelope, pagination, validation, typed errors, jwt, hashing, logger
+routes/           route registration
+```
+
+## Setup
+
+```sql
+CREATE DATABASE emr CHARACTER SET utf8mb4;
+CREATE USER 'emr_user'@'%' IDENTIFIED BY 'change-me';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON emr.* TO 'emr_user'@'%';
+```
+
+```
+cp .env.example .env    # set DB_PASSWORD, JWT_SECRET
+go run ./cmd/server      # applies pending migrations on boot
+go run ./cmd/seed        # roles, permissions, admin account — run once
+```
+
+Seeded login: `admin` / `ChangeMe123!`, role `SUPER_ADMIN`. Rotate on first use.
+
+```
+go test ./...
+```
+
+---
+
+## API Contract
+
+Base URL: `/api/v1`. All routes except `/auth/*` and `/health*` require:
+
+```
+Authorization: Bearer <access_token>
+```
+
+**Success envelope**
+```json
+{ "success": true, "message": "string", "data": {}, "meta": {} }
+```
+
+**Error envelope**
+```json
+{ "success": false, "message": "string", "errors": { "field": "reason" } }
+```
+
+**Pagination** — `?page=1&limit=25` (max 200), returned in `meta`:
+```json
+{ "page": 1, "limit": 25, "total": 250, "total_pages": 10 }
+```
+
+Status codes: `400` validation, `401` unauthenticated, `403` unauthorized,
+`404` not found, `409` conflict, `500` internal.
+
+### Health (no auth)
+
+```
+GET  /health
+GET  /health/live
+GET  /health/ready        # checks DB connectivity
+```
+
+### Auth
+
+```
+POST /auth/login
+  { username, password }
+  -> { access_token, refresh_token, expires_in }
+
+POST /auth/refresh
+  { refresh_token }
+  -> { access_token, refresh_token, expires_in }     # rotates the refresh token
+
+POST /auth/logout
+  { refresh_token }
+```
+
+### Users — `users.view` / `users.create` / `users.update`
+
+```
+GET   /users                          view    paginated
+GET   /users/:id                      view
+POST  /users                          create
+  { username, email, password, full_name, phone, role_ids: [uint] }
+PATCH /users/:id/status               update
+  { status: active | inactive | suspended }
+```
+
+User response: `{ id, username, email, full_name, phone, status, roles, last_login_at, created_at }`
+
+### Roles — `roles.view`
+
+```
+GET /roles          -> [{ id, name, description, created_at }]
+GET /permissions     -> [{ id, name, description, created_at }]
+```
+
+### Patients — `patients.view` / `.create` / `.update` / `.archive`
+
+```
+GET   /patients?search=&include_archived=&page=&limit=      view    paginated
+GET   /patients/:id                                          view
+POST  /patients                                               create
+PUT   /patients/:id                                            update
+PATCH /patients/:id/archive                                    archive
+  { reason }
+```
+
+`POST /patients` body:
+```json
+{
+  "first_name": "", "middle_name": "", "last_name": "",
+  "date_of_birth": "YYYY-MM-DD", "gender": "male|female|other",
+  "phone": "", "email": "", "address_line": "", "state": "", "lga": "",
+  "blood_group": "", "genotype": "", "marital_status": "single|married|divorced|widowed|other",
+  "occupation": "",
+  "emergency_contact_name": "", "emergency_contact_relationship": "", "emergency_contact_phone": "",
+  "next_of_kin_name": "", "next_of_kin_relationship": "", "next_of_kin_phone": "",
+  "hmo_provider": "", "hmo_number": "",
+  "identifiers": [{ "type": "", "value": "" }],
+  "force": false
+}
+```
+
+`PUT /patients/:id` accepts the same body minus name/DOB/gender/identifiers/force.
+
+Registration runs a duplicate check first (name + DOB, or phone, among
+active patients). If candidates are found, responds `409` with
+`data: [DuplicateCandidate]` instead of creating the record. Resend with
+`"force": true` to proceed anyway.
+
+Patient number format: `EMR-<year>-<6-digit sequence>`.
+
+Patient response adds: `patient_number`, `status`, `identifiers: []`.
+
+### Encounters — `encounters.view` / `.create` / `.update`
+
+```
+GET  /patients/:patientId/encounters?page=&limit=      view    paginated
+POST /encounters                                         create
+  { patient_id, provider_id, encounter_type, chief_complaint }
+GET  /encounters/:id                                     view
+PUT  /encounters/:id                                     update
+  { status: in_progress|completed|cancelled, chief_complaint, notes }
+```
+
+Response: `{ id, patient_id, provider_id, encounter_type, status, chief_complaint, start_time, end_time, notes, created_at, updated_at }`
+
+### Vitals — `vitals.view` / `.create`
+
+```
+GET  /encounters/:encounterId/vitals      view
+GET  /patients/:patientId/vitals?page=&limit=      view    paginated
+POST /vitals                                create
+  {
+    patient_id, encounter_id,
+    temperature_celsius, blood_pressure_systolic, blood_pressure_diastolic,
+    heart_rate, respiratory_rate, oxygen_saturation,
+    weight_kg, height_cm, pain_score
+  }
+```
+
+`bmi` is server-computed from `weight_kg`/`height_cm` when both are present.
+
+### Diagnoses — `diagnoses.view` / `.create`
+
+```
+GET  /encounters/:encounterId/diagnoses      view
+GET  /patients/:patientId/diagnoses?page=&limit=      view    paginated
+POST /diagnoses                                create
+  { patient_id, encounter_id, provider_id, diagnosis_type: primary|secondary, code, description, notes }
+```
+
+### Clinical notes — `clinical_notes.view` / `.create` / `.update`
+
+```
+GET  /encounters/:encounterId/clinical-notes      view
+GET  /patients/:patientId/clinical-notes?page=&limit=      view    paginated
+POST /clinical-notes                                create
+  { patient_id, encounter_id, note_type, content }
+PUT  /clinical-notes/:id                             update
+  { content }
+```
+
+Updates overwrite `content` on the row but the prior content is preserved
+in `audit_logs` (`old_data`/`new_data`) — full edit history is recoverable
+from the audit trail, not the row itself.
+
+### Medical history — `medical_history.view` / `.create`
+
+```
+GET   /patients/:patientId/medical-history      view
+POST  /medical-history                            create
+  { patient_id, condition_name, notes, diagnosed_date: "YYYY-MM-DD" }
+PATCH /medical-history/:id/status                 create
+  { status: resolved | archived, reason }
+```
+
+### Allergies — `allergies.view` / `.create` / `.archive`
+
+```
+GET   /patients/:patientId/allergies?include_archived=      view
+POST  /allergies                                              create
+  { patient_id, allergen, reaction, severity: mild|moderate|severe, notes }
+PATCH /allergies/:id/archive                                   archive
+  { reason }
+```
+
+### Appointments — `appointments.view` / `.create` / `.update` / `.cancel`
+
+```
+GET   /patients/:patientId/appointments?page=&limit=          view    paginated
+GET   /providers/:providerId/appointments?date=YYYY-MM-DD     view    defaults to today
+POST  /appointments                                             create
+  { patient_id, provider_id, appointment_type, scheduled_start, scheduled_end, reason }   # RFC3339 timestamps
+GET   /appointments/:id                                          view
+PATCH /appointments/:id/status                                   update
+  { status: checked_in | in_progress | completed | no_show }
+PATCH /appointments/:id/reschedule                                update
+  { scheduled_start, scheduled_end }
+PATCH /appointments/:id/cancel                                    cancel
+  { reason }
+```
+
+Booking and rescheduling lock the provider's overlapping-time-range rows
+(`SELECT ... FOR UPDATE`) inside the write transaction — two concurrent
+bookings for the same slot cannot both succeed. Returns `409` on conflict.
+
+---
+
+## Conventions
+
+- Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`).
+- Only `internal/audit` writes to `audit_logs`. It's insert-only.
+- `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
+- Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.
