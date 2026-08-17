@@ -1,10 +1,9 @@
-import { useState } from 'react'
-import '../styles/print.css'
+
 
 function App() {
   return (
     <>
-      <section id="center">
+      <section>
         <div>
           <h1>EMR</h1>
         </div>
