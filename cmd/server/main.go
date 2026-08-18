@@ -150,7 +150,14 @@ func main() {
 	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
 	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
 
+<<<<<<< HEAD
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+	billingRepo := billing.NewRepository(db)
+	billingSvc := billing.NewService(billingRepo, auditSvc)
+	billingHandler := billing.NewHandler(billingSvc)
+
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -183,6 +190,7 @@ func main() {
 <<<<<<< HEAD
 		Pharmacy:       pharmacyHandler,
 		Billing:        billingHandler,
+<<<<<<< HEAD
 		Admissions:     admissionsHandler,
 		Inventory:      inventoryHandler,
 		Reports:        reportsHandler,
@@ -192,6 +200,8 @@ func main() {
 =======
 		Pharmacy:       pharmacyHandler,
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 	}, cfg.JWTSecret)
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 

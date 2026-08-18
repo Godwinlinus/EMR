@@ -7,6 +7,7 @@ Records system.
 vitals, diagnoses, clinical notes, medical history, allergies),
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
 Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
 Inventory (items, stock movements), Reports (patients/appointments/revenue
@@ -22,6 +23,11 @@ Appointments, Laboratory (orders, results), Pharmacy (prescriptions).
 **Not implemented:** Billing, Admissions, Inventory, Reports, WebSockets,
 Deployment.
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
+Billing (invoices, payments).
+**Not implemented:** Admissions, Inventory, Reports, WebSockets, Deployment.
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 
 ## Stack
 
@@ -309,6 +315,9 @@ A prescription starts `pending` and moves to exactly one final state,
 row, so a dispensed prescription can't later be cancelled or re-dispensed.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 ### Billing — `billing.invoice.view` / `.create` / `.cancel`, `billing.payment.view` / `.create`
 
 ```
@@ -334,6 +343,7 @@ remaining balance (`total_amount - amount_paid`), and moves the invoice to
 `partially_paid` or `paid` accordingly — the same transactional pattern as
 lab order completion.
 
+<<<<<<< HEAD
 ### Admissions — `admissions.view` / `.create` / `.update` / `.discharge`
 
 ```
@@ -427,16 +437,22 @@ Three events currently fire, each from the module whose action causes it:
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 =======
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
 =======
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`).
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`).
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

@@ -50,6 +50,7 @@ type Handlers struct {
 <<<<<<< HEAD
 	Pharmacy       *pharmacy.Handler
 	Billing        *billing.Handler
+<<<<<<< HEAD
 	Admissions     *admissions.Handler
 	Inventory      *inventory.Handler
 	Reports        *reports.Handler
@@ -59,6 +60,8 @@ type Handlers struct {
 =======
 	Pharmacy       *pharmacy.Handler
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
@@ -82,6 +85,7 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 <<<<<<< HEAD
 	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
 	billing.RegisterRoutes(api, h.Billing, jwtSecret)
+<<<<<<< HEAD
 	admissions.RegisterRoutes(api, h.Admissions, jwtSecret)
 	inventory.RegisterRoutes(api, h.Inventory, jwtSecret)
 	reports.RegisterRoutes(api, h.Reports, jwtSecret)
@@ -92,4 +96,6 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 =======
 	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 }
