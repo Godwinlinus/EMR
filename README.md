@@ -5,9 +5,9 @@ Records system.
 
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
-Appointments, Laboratory (orders, results).
-**Not implemented:** Pharmacy, Billing, Admissions, Inventory,
-Reports, WebSockets, Deployment.
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions).
+**Not implemented:** Billing, Admissions, Inventory, Reports, WebSockets,
+Deployment.
 
 ## Stack
 
@@ -271,6 +271,23 @@ GET   /patients/:patientId/lab-results?page=&limit=                 view    pagi
 Recording a result (`POST /lab-results`) marks its order `completed` in the
 same transaction — an order only reaches `completed` this way, never through
 `PATCH /lab-orders/:id/status`, so a completed order always has a result.
+
+### Pharmacy — `pharmacy.prescriptions.view` / `.create` / `.dispense` / `.cancel`
+
+```
+POST  /prescriptions                                                create
+  { patient_id, encounter_id, provider_id, medication_name, dosage, frequency, duration, route, quantity, instructions }
+GET   /prescriptions/:id                                             view
+GET   /patients/:patientId/prescriptions?page=&limit=                view    paginated
+GET   /encounters/:encounterId/prescriptions                         view
+PATCH /prescriptions/:id/dispense                                     dispense
+PATCH /prescriptions/:id/cancel                                       cancel
+  { reason }
+```
+
+A prescription starts `pending` and moves to exactly one final state,
+`dispensed` or `cancelled` — both write endpoints only affect a `pending`
+row, so a dispensed prescription can't later be cancelled or re-dispensed.
 
 ---
 
