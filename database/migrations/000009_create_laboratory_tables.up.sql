@@ -1,0 +1,41 @@
+CREATE TABLE lab_orders (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    encounter_id BIGINT UNSIGNED NOT NULL,
+    provider_id BIGINT UNSIGNED NOT NULL,
+    test_name VARCHAR(255) NOT NULL,
+    test_code VARCHAR(20) NULL,
+    priority ENUM('routine', 'urgent') NOT NULL DEFAULT 'routine',
+    status ENUM('ordered', 'sample_collected', 'in_progress', 'completed', 'cancelled') NOT NULL DEFAULT 'ordered',
+    notes TEXT NULL,
+    cancellation_reason VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_lab_orders_patient FOREIGN KEY (patient_id) REFERENCES patients(id),
+    CONSTRAINT fk_lab_orders_encounter FOREIGN KEY (encounter_id) REFERENCES encounters(id),
+    CONSTRAINT fk_lab_orders_provider FOREIGN KEY (provider_id) REFERENCES users(id),
+    CONSTRAINT fk_lab_orders_created_by FOREIGN KEY (created_by) REFERENCES users(id),
+    KEY idx_lab_orders_patient (patient_id),
+    KEY idx_lab_orders_encounter (encounter_id),
+    KEY idx_lab_orders_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE lab_results (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    lab_order_id BIGINT UNSIGNED NOT NULL,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    result_value TEXT NOT NULL,
+    unit VARCHAR(50) NULL,
+    reference_range VARCHAR(100) NULL,
+    abnormal_flag ENUM('normal', 'abnormal', 'critical') NOT NULL DEFAULT 'normal',
+    notes TEXT NULL,
+    performed_by BIGINT UNSIGNED NOT NULL,
+    result_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_lab_results_order FOREIGN KEY (lab_order_id) REFERENCES lab_orders(id),
+    CONSTRAINT fk_lab_results_patient FOREIGN KEY (patient_id) REFERENCES patients(id),
+    CONSTRAINT fk_lab_results_performed_by FOREIGN KEY (performed_by) REFERENCES users(id),
+    KEY idx_lab_results_order (lab_order_id),
+    KEY idx_lab_results_patient (patient_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

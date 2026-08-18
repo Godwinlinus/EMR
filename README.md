@@ -5,8 +5,8 @@ Records system.
 
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
-Appointments.
-**Not implemented:** Laboratory, Pharmacy, Billing, Admissions, Inventory,
+Appointments, Laboratory (orders, results).
+**Not implemented:** Pharmacy, Billing, Admissions, Inventory,
 Reports, WebSockets, Deployment.
 
 ## Stack
@@ -251,12 +251,33 @@ Booking and rescheduling lock the provider's overlapping-time-range rows
 (`SELECT ... FOR UPDATE`) inside the write transaction — two concurrent
 bookings for the same slot cannot both succeed. Returns `409` on conflict.
 
+### Laboratory — `lab.orders.view` / `.create` / `.update`, `lab.results.view` / `.create`
+
+```
+POST  /lab-orders                                                create
+  { patient_id, encounter_id, provider_id, test_name, test_code, priority: routine|urgent, notes }
+GET   /lab-orders/:id                                              view
+GET   /patients/:patientId/lab-orders?page=&limit=                 view    paginated
+GET   /encounters/:encounterId/lab-orders                          view
+PATCH /lab-orders/:id/status                                        update
+  { status: sample_collected | in_progress | completed | cancelled, reason }   # reason required when cancelling
+
+POST  /lab-results                                                 create
+  { lab_order_id, result_value, unit, reference_range, abnormal_flag: normal|abnormal|critical, notes }
+GET   /lab-orders/:orderId/results                                  view
+GET   /patients/:patientId/lab-results?page=&limit=                 view    paginated
+```
+
+Recording a result (`POST /lab-results`) marks its order `completed` in the
+same transaction — an order only reaches `completed` this way, never through
+`PATCH /lab-orders/:id/status`, so a completed order always has a result.
+
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
-- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`).
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`).
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.
