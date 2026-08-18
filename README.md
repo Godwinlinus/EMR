@@ -5,9 +5,11 @@ Records system.
 
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
-Appointments.
-**Not implemented:** Laboratory, Pharmacy, Billing, Admissions, Inventory,
-Reports, WebSockets, Deployment.
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
+Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
+Inventory (items, stock movements), Reports (patients/appointments/revenue
+summaries).
+**Not implemented:** WebSockets, Deployment.
 
 ## Stack
 
@@ -251,12 +253,132 @@ Booking and rescheduling lock the provider's overlapping-time-range rows
 (`SELECT ... FOR UPDATE`) inside the write transaction — two concurrent
 bookings for the same slot cannot both succeed. Returns `409` on conflict.
 
+### Laboratory — `lab.orders.view` / `.create` / `.update`, `lab.results.view` / `.create`
+
+```
+POST  /lab-orders                                                create
+  { patient_id, encounter_id, provider_id, test_name, test_code, priority: routine|urgent, notes }
+GET   /lab-orders/:id                                              view
+GET   /patients/:patientId/lab-orders?page=&limit=                 view    paginated
+GET   /encounters/:encounterId/lab-orders                          view
+PATCH /lab-orders/:id/status                                        update
+  { status: sample_collected | in_progress | completed | cancelled, reason }   # reason required when cancelling
+
+POST  /lab-results                                                 create
+  { lab_order_id, result_value, unit, reference_range, abnormal_flag: normal|abnormal|critical, notes }
+GET   /lab-orders/:orderId/results                                  view
+GET   /patients/:patientId/lab-results?page=&limit=                 view    paginated
+```
+
+Recording a result (`POST /lab-results`) marks its order `completed` in the
+same transaction — an order only reaches `completed` this way, never through
+`PATCH /lab-orders/:id/status`, so a completed order always has a result.
+
+### Pharmacy — `pharmacy.prescriptions.view` / `.create` / `.dispense` / `.cancel`
+
+```
+POST  /prescriptions                                                create
+  { patient_id, encounter_id, provider_id, medication_name, dosage, frequency, duration, route, quantity, instructions }
+GET   /prescriptions/:id                                             view
+GET   /patients/:patientId/prescriptions?page=&limit=                view    paginated
+GET   /encounters/:encounterId/prescriptions                         view
+PATCH /prescriptions/:id/dispense                                     dispense
+PATCH /prescriptions/:id/cancel                                       cancel
+  { reason }
+```
+
+A prescription starts `pending` and moves to exactly one final state,
+`dispensed` or `cancelled` — both write endpoints only affect a `pending`
+row, so a dispensed prescription can't later be cancelled or re-dispensed.
+
+### Billing — `billing.invoice.view` / `.create` / `.cancel`, `billing.payment.view` / `.create`
+
+```
+POST  /invoices                                                      create
+  { patient_id, encounter_id, notes, items: [{ description, quantity, unit_price }] }
+GET   /invoices/:id                                                   view
+GET   /invoices/:id/items                                             view
+GET   /patients/:patientId/invoices?page=&limit=                      view    paginated
+PATCH /invoices/:id/cancel                                             cancel
+  { reason }
+
+POST  /payments                                                       create
+  { invoice_id, amount, method: cash|card|transfer|hmo|other, reference }
+GET   /invoices/:id/payments                                          view
+GET   /patients/:patientId/payments?page=&limit=                      view    paginated
+```
+
+`total_amount` is computed server-side as the sum of `items` at creation —
+never taken from client input. Cancelling only works on an `unpaid` invoice
+with zero payments recorded. Recording a payment locks the invoice row
+(`SELECT ... FOR UPDATE`) for the write, rejects any amount exceeding the
+remaining balance (`total_amount - amount_paid`), and moves the invoice to
+`partially_paid` or `paid` accordingly — the same transactional pattern as
+lab order completion.
+
+### Admissions — `admissions.view` / `.create` / `.update` / `.discharge`
+
+```
+POST  /beds                                                        create
+  { ward_name, bed_number }
+GET   /beds?status=available|occupied|maintenance                  view
+
+POST  /admissions                                                  create
+  { patient_id, bed_id, provider_id, admission_reason }
+GET   /admissions/:id                                               view
+GET   /admissions?status=admitted|discharged                        view    defaults to admitted (ward census)
+GET   /patients/:patientId/admissions?page=&limit=                  view    paginated
+PATCH /admissions/:id/transfer                                       update
+  { bed_id }
+PATCH /admissions/:id/discharge                                      discharge
+  { discharge_summary }
+```
+
+Admitting and transferring lock the bed row(s) (`SELECT ... FOR UPDATE`) for
+the write, so two concurrent admissions/transfers can't both claim the same
+bed — the same conflict-prevention pattern as appointment booking. A
+transfer locks both the old and new bed in ascending-id order to avoid
+deadlocking against a concurrent transfer in the other direction. Discharge
+frees the bed; only `admitted` admissions can be transferred or discharged.
+
+### Inventory — `inventory.items.view` / `.create`, `inventory.stock.view` / `.create`
+
+```
+POST  /inventory-items                                              create
+  { name, category, unit, reorder_level }
+GET   /inventory-items?category=&low_stock=&page=&limit=            view    paginated
+GET   /inventory-items/:id                                          view
+
+POST  /stock-movements                                              create
+  { item_id, type: receipt|issue|adjustment, quantity, reason }
+GET   /inventory-items/:id/movements                                view
+```
+
+`quantity_on_hand` is never written directly — only ever changed by applying
+a stock movement inside a locked transaction. For `receipt`/`issue`,
+`quantity` is a positive magnitude and the server applies the sign
+(`+`/`-`); for `adjustment` it's a signed correction applied as-is. A
+movement that would take `quantity_on_hand` below zero is rejected.
+
+### Reports — `reports.view`
+
+```
+GET /reports/patients-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+GET /reports/appointments-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+GET /reports/revenue-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+```
+
+Read-only aggregate queries over existing tables — no new rows of their
+own, `from`/`to` are both required and `to` is inclusive of that whole day.
+`revenue-summary` returns `total_invoiced`, `total_collected`,
+`outstanding`, and `collected_by_method`.
+
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
-- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`).
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

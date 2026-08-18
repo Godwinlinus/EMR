@@ -12,15 +12,21 @@ import (
 
 	"emr-backend/config"
 	"emr-backend/database"
+	"emr-backend/internal/admissions"
 	"emr-backend/internal/allergies"
 	"emr-backend/internal/appointments"
 	"emr-backend/internal/audit"
 	"emr-backend/internal/auth"
+	"emr-backend/internal/billing"
 	clinicalnotes "emr-backend/internal/clinical_notes"
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
+	"emr-backend/internal/inventory"
+	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/patients"
+	"emr-backend/internal/pharmacy"
+	"emr-backend/internal/reports"
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -96,6 +102,29 @@ func main() {
 	allergiesSvc := allergies.NewService(allergiesRepo, auditSvc)
 	allergiesHandler := allergies.NewHandler(allergiesSvc)
 
+	laboratoryRepo := laboratory.NewRepository(db)
+	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
+	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
+
+	pharmacyRepo := pharmacy.NewRepository(db)
+	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
+	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
+
+	billingRepo := billing.NewRepository(db)
+	billingSvc := billing.NewService(billingRepo, auditSvc)
+	billingHandler := billing.NewHandler(billingSvc)
+
+	admissionsRepo := admissions.NewRepository(db)
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc)
+	admissionsHandler := admissions.NewHandler(admissionsSvc)
+
+	inventoryRepo := inventory.NewRepository(db)
+	inventorySvc := inventory.NewService(inventoryRepo, auditSvc)
+	inventoryHandler := inventory.NewHandler(inventorySvc)
+
+	reportsRepo := reports.NewRepository(db)
+	reportsHandler := reports.NewHandler(reportsRepo)
+
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -123,6 +152,12 @@ func main() {
 		ClinicalNotes:  clinicalNotesHandler,
 		MedicalHistory: medicalHistoryHandler,
 		Allergies:      allergiesHandler,
+		Laboratory:     laboratoryHandler,
+		Pharmacy:       pharmacyHandler,
+		Billing:        billingHandler,
+		Admissions:     admissionsHandler,
+		Inventory:      inventoryHandler,
+		Reports:        reportsHandler,
 	}, cfg.JWTSecret)
 
 	go func() {
