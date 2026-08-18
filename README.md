@@ -6,8 +6,10 @@ Records system.
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
-Billing (invoices, payments).
-**Not implemented:** Admissions, Inventory, Reports, WebSockets, Deployment.
+Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
+Inventory (items, stock movements), Reports (patients/appointments/revenue
+summaries).
+**Not implemented:** WebSockets, Deployment.
 
 ## Stack
 
@@ -314,12 +316,69 @@ remaining balance (`total_amount - amount_paid`), and moves the invoice to
 `partially_paid` or `paid` accordingly — the same transactional pattern as
 lab order completion.
 
+### Admissions — `admissions.view` / `.create` / `.update` / `.discharge`
+
+```
+POST  /beds                                                        create
+  { ward_name, bed_number }
+GET   /beds?status=available|occupied|maintenance                  view
+
+POST  /admissions                                                  create
+  { patient_id, bed_id, provider_id, admission_reason }
+GET   /admissions/:id                                               view
+GET   /admissions?status=admitted|discharged                        view    defaults to admitted (ward census)
+GET   /patients/:patientId/admissions?page=&limit=                  view    paginated
+PATCH /admissions/:id/transfer                                       update
+  { bed_id }
+PATCH /admissions/:id/discharge                                      discharge
+  { discharge_summary }
+```
+
+Admitting and transferring lock the bed row(s) (`SELECT ... FOR UPDATE`) for
+the write, so two concurrent admissions/transfers can't both claim the same
+bed — the same conflict-prevention pattern as appointment booking. A
+transfer locks both the old and new bed in ascending-id order to avoid
+deadlocking against a concurrent transfer in the other direction. Discharge
+frees the bed; only `admitted` admissions can be transferred or discharged.
+
+### Inventory — `inventory.items.view` / `.create`, `inventory.stock.view` / `.create`
+
+```
+POST  /inventory-items                                              create
+  { name, category, unit, reorder_level }
+GET   /inventory-items?category=&low_stock=&page=&limit=            view    paginated
+GET   /inventory-items/:id                                          view
+
+POST  /stock-movements                                              create
+  { item_id, type: receipt|issue|adjustment, quantity, reason }
+GET   /inventory-items/:id/movements                                view
+```
+
+`quantity_on_hand` is never written directly — only ever changed by applying
+a stock movement inside a locked transaction. For `receipt`/`issue`,
+`quantity` is a positive magnitude and the server applies the sign
+(`+`/`-`); for `adjustment` it's a signed correction applied as-is. A
+movement that would take `quantity_on_hand` below zero is rejected.
+
+### Reports — `reports.view`
+
+```
+GET /reports/patients-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+GET /reports/appointments-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+GET /reports/revenue-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
+```
+
+Read-only aggregate queries over existing tables — no new rows of their
+own, `from`/`to` are both required and `to` is inclusive of that whole day.
+`revenue-summary` returns `total_invoiced`, `total_collected`,
+`outstanding`, and `collected_by_method`.
+
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
-- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`).
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

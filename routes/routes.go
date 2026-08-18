@@ -6,6 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
 
+	"emr-backend/internal/admissions"
 	"emr-backend/internal/allergies"
 	"emr-backend/internal/appointments"
 	"emr-backend/internal/auth"
@@ -13,10 +14,12 @@ import (
 	clinicalnotes "emr-backend/internal/clinical_notes"
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
+	"emr-backend/internal/inventory"
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
+	"emr-backend/internal/reports"
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -37,6 +40,9 @@ type Handlers struct {
 	Laboratory     *laboratory.Handler
 	Pharmacy       *pharmacy.Handler
 	Billing        *billing.Handler
+	Admissions     *admissions.Handler
+	Inventory      *inventory.Handler
+	Reports        *reports.Handler
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
@@ -58,4 +64,7 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
 	laboratory.RegisterRoutes(api, h.Laboratory, jwtSecret)
 	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
 	billing.RegisterRoutes(api, h.Billing, jwtSecret)
+	admissions.RegisterRoutes(api, h.Admissions, jwtSecret)
+	inventory.RegisterRoutes(api, h.Inventory, jwtSecret)
+	reports.RegisterRoutes(api, h.Reports, jwtSecret)
 }
