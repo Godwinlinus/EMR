@@ -5,9 +5,9 @@ Records system.
 
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
-Appointments, Laboratory (orders, results), Pharmacy (prescriptions).
-**Not implemented:** Billing, Admissions, Inventory, Reports, WebSockets,
-Deployment.
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
+Billing (invoices, payments).
+**Not implemented:** Admissions, Inventory, Reports, WebSockets, Deployment.
 
 ## Stack
 
@@ -289,12 +289,37 @@ A prescription starts `pending` and moves to exactly one final state,
 `dispensed` or `cancelled` — both write endpoints only affect a `pending`
 row, so a dispensed prescription can't later be cancelled or re-dispensed.
 
+### Billing — `billing.invoice.view` / `.create` / `.cancel`, `billing.payment.view` / `.create`
+
+```
+POST  /invoices                                                      create
+  { patient_id, encounter_id, notes, items: [{ description, quantity, unit_price }] }
+GET   /invoices/:id                                                   view
+GET   /invoices/:id/items                                             view
+GET   /patients/:patientId/invoices?page=&limit=                      view    paginated
+PATCH /invoices/:id/cancel                                             cancel
+  { reason }
+
+POST  /payments                                                       create
+  { invoice_id, amount, method: cash|card|transfer|hmo|other, reference }
+GET   /invoices/:id/payments                                          view
+GET   /patients/:patientId/payments?page=&limit=                      view    paginated
+```
+
+`total_amount` is computed server-side as the sum of `items` at creation —
+never taken from client input. Cancelling only works on an `unpaid` invoice
+with zero payments recorded. Recording a payment locks the invoice row
+(`SELECT ... FOR UPDATE`) for the write, rejects any amount exceeding the
+remaining balance (`total_amount - amount_paid`), and moves the invoice to
+`partially_paid` or `paid` accordingly — the same transactional pattern as
+lab order completion.
+
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
-- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`).
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`).
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

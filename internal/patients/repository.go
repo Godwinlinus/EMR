@@ -127,14 +127,14 @@ func nextPatientNumber(ctx context.Context, tx *sqlx.Tx, _ uint64) (string, erro
 	year := time.Now().Year()
 
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO patient_number_sequences (year, last_value) VALUES (?, 1)
-		ON DUPLICATE KEY UPDATE last_value = last_value + 1`, year); err != nil {
+		INSERT INTO patient_number_sequences (year, sequence_value) VALUES (?, 1)
+		ON DUPLICATE KEY UPDATE sequence_value = sequence_value + 1`, year); err != nil {
 		return "", apperrors.Database("failed to reserve patient number", err)
 	}
 
 	var lastValue uint64
 	if err := tx.GetContext(ctx, &lastValue,
-		`SELECT last_value FROM patient_number_sequences WHERE year = ?`, year); err != nil {
+		`SELECT sequence_value FROM patient_number_sequences WHERE year = ?`, year); err != nil {
 		return "", apperrors.Database("failed to read patient number sequence", err)
 	}
 
