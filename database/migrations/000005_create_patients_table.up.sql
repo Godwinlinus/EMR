@@ -4,7 +4,7 @@
 -- registrations instead of letting two receptionists mint the same number.
 CREATE TABLE patient_number_sequences (
     year INT UNSIGNED PRIMARY KEY,
-    last_value INT UNSIGNED NOT NULL DEFAULT 0
+    sequence_value INT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE patients (
