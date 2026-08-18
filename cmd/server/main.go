@@ -21,7 +21,10 @@ import (
 	clinicalnotes "emr-backend/internal/clinical_notes"
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
+<<<<<<< HEAD
 	"emr-backend/internal/inventory"
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/notifications"
@@ -110,6 +113,7 @@ func main() {
 	allergiesHandler := allergies.NewHandler(allergiesSvc)
 
 	laboratoryRepo := laboratory.NewRepository(db)
+<<<<<<< HEAD
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc, notificationsSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
@@ -132,6 +136,11 @@ func main() {
 	reportsRepo := reports.NewRepository(db)
 	reportsHandler := reports.NewHandler(reportsRepo)
 
+=======
+	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
+	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
+
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -160,6 +169,7 @@ func main() {
 		MedicalHistory: medicalHistoryHandler,
 		Allergies:      allergiesHandler,
 		Laboratory:     laboratoryHandler,
+<<<<<<< HEAD
 		Pharmacy:       pharmacyHandler,
 		Billing:        billingHandler,
 		Admissions:     admissionsHandler,
@@ -167,6 +177,9 @@ func main() {
 		Reports:        reportsHandler,
 		Notifications:  notificationsHandler,
 	}, hub, cfg.JWTSecret)
+=======
+	}, cfg.JWTSecret)
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 
 	go func() {
 		log.Info().Str("addr", cfg.Addr()).Msg("starting server")

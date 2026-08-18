@@ -5,11 +5,17 @@ Records system.
 
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
+<<<<<<< HEAD
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
 Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
 Inventory (items, stock movements), Reports (patients/appointments/revenue
 summaries), WebSockets (real-time push notifications).
 **Not implemented:** Deployment.
+=======
+Appointments, Laboratory (orders, results).
+**Not implemented:** Pharmacy, Billing, Admissions, Inventory,
+Reports, WebSockets, Deployment.
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 
 ## Stack
 
@@ -275,6 +281,7 @@ Recording a result (`POST /lab-results`) marks its order `completed` in the
 same transaction — an order only reaches `completed` this way, never through
 `PATCH /lab-orders/:id/status`, so a completed order always has a result.
 
+<<<<<<< HEAD
 ### Pharmacy — `pharmacy.prescriptions.view` / `.create` / `.dispense` / `.cancel`
 
 ```
@@ -406,12 +413,18 @@ Three events currently fire, each from the module whose action causes it:
 - `prescription_pending` — creating a prescription notifies every active user holding the `PHARMACIST` role.
 - `admission_alert` — admitting a patient notifies every active user holding the `NURSE` role.
 
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
+<<<<<<< HEAD
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
+=======
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`).
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

@@ -5,11 +5,15 @@ import (
 	"strconv"
 
 	"emr-backend/internal/audit"
+<<<<<<< HEAD
 	"emr-backend/internal/notifications"
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 	apperrors "emr-backend/pkg/errors"
 )
 
 type Service struct {
+<<<<<<< HEAD
 	repo   *Repository
 	audit  *audit.Service
 	notify *notifications.Service
@@ -17,6 +21,14 @@ type Service struct {
 
 func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
 	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+=======
+	repo  *Repository
+	audit *audit.Service
+}
+
+func NewService(repo *Repository, auditSvc *audit.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc}
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 }
 
 func (s *Service) CreateOrder(ctx context.Context, actorID uint64, in CreateOrderInput, ip string) (*Order, error) {
@@ -135,10 +147,13 @@ func (s *Service) CreateResult(ctx context.Context, actorID uint64, in CreateRes
 		NewData: ToResultResponse(created), IPAddress: ip,
 	})
 
+<<<<<<< HEAD
 	s.notify.Notify(ctx, order.ProviderID, "lab_result_ready", "Lab result ready",
 		order.TestName+" result recorded for a patient you ordered it for",
 		map[string]uint64{"lab_order_id": order.ID, "lab_result_id": created.ID, "patient_id": order.PatientID})
 
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 	return created, nil
 }
 
