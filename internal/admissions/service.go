@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"emr-backend/internal/audit"
+<<<<<<< HEAD
 	"emr-backend/internal/notifications"
 )
 
@@ -16,6 +17,17 @@ type Service struct {
 
 func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
 	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+=======
+)
+
+type Service struct {
+	repo  *Repository
+	audit *audit.Service
+}
+
+func NewService(repo *Repository, auditSvc *audit.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc}
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 }
 
 func (s *Service) CreateBed(ctx context.Context, actorID uint64, in CreateBedInput, ip string) (*Bed, error) {
@@ -59,10 +71,13 @@ func (s *Service) Create(ctx context.Context, actorID uint64, in CreateInput, ip
 		NewData: ToResponse(created), IPAddress: ip,
 	})
 
+<<<<<<< HEAD
 	s.notify.NotifyRole(ctx, "NURSE", "admission_alert", "New admission",
 		"A patient has been admitted and needs ward attention",
 		map[string]uint64{"admission_id": created.ID, "patient_id": created.PatientID, "bed_id": created.BedID})
 
+=======
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	return created, nil
 }
 

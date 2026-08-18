@@ -25,9 +25,16 @@ Deployment.
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 =======
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
+<<<<<<< HEAD
 Billing (invoices, payments).
 **Not implemented:** Admissions, Inventory, Reports, WebSockets, Deployment.
 >>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
+Inventory (items, stock movements), Reports (patients/appointments/revenue
+summaries).
+**Not implemented:** WebSockets, Deployment.
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 
 ## Stack
 
@@ -344,6 +351,9 @@ remaining balance (`total_amount - amount_paid`), and moves the invoice to
 lab order completion.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 ### Admissions — `admissions.view` / `.create` / `.update` / `.discharge`
 
 ```
@@ -401,6 +411,7 @@ own, `from`/`to` are both required and `to` is inclusive of that whole day.
 `revenue-summary` returns `total_invoiced`, `total_collected`,
 `outstanding`, and `collected_by_method`.
 
+<<<<<<< HEAD
 ### WebSockets / Notifications
 
 ```
@@ -439,11 +450,14 @@ Three events currently fire, each from the module whose action causes it:
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 =======
 >>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 ---
 
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
@@ -453,6 +467,9 @@ Three events currently fire, each from the module whose action causes it:
 =======
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`).
 >>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+- Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.

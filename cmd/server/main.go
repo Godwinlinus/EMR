@@ -22,18 +22,26 @@ import (
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
 <<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/inventory"
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	"emr-backend/internal/inventory"
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
 <<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/reports"
 =======
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+	"emr-backend/internal/reports"
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -129,7 +137,11 @@ func main() {
 	billingHandler := billing.NewHandler(billingSvc)
 
 	admissionsRepo := admissions.NewRepository(db)
+<<<<<<< HEAD
 	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
+=======
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc)
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	admissionsHandler := admissions.NewHandler(admissionsSvc)
 
 	inventoryRepo := inventory.NewRepository(db)
@@ -139,6 +151,7 @@ func main() {
 	reportsRepo := reports.NewRepository(db)
 	reportsHandler := reports.NewHandler(reportsRepo)
 
+<<<<<<< HEAD
 =======
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
@@ -158,6 +171,8 @@ func main() {
 	billingHandler := billing.NewHandler(billingSvc)
 
 >>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -191,6 +206,7 @@ func main() {
 		Pharmacy:       pharmacyHandler,
 		Billing:        billingHandler,
 <<<<<<< HEAD
+<<<<<<< HEAD
 		Admissions:     admissionsHandler,
 		Inventory:      inventoryHandler,
 		Reports:        reportsHandler,
@@ -202,6 +218,11 @@ func main() {
 >>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 =======
 >>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+		Admissions:     admissionsHandler,
+		Inventory:      inventoryHandler,
+		Reports:        reportsHandler,
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	}, cfg.JWTSecret)
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 
