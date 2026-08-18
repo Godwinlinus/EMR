@@ -21,6 +21,7 @@ type Entry struct {
 	ArchivedBy     *uint64    `db:"archived_by"`
 	ArchivedReason *string    `db:"archived_reason"`
 	CreatedBy      uint64     `db:"created_by"`
+	UpdatedBy      *uint64    `db:"updated_by"`
 	CreatedAt      time.Time  `db:"created_at"`
 	UpdatedAt      time.Time  `db:"updated_at"`
 }

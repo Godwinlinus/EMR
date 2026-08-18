@@ -7,3 +7,4 @@ storage/
 *.test
 .vscode/
 .idea/
+/postman
