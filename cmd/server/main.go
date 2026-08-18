@@ -30,7 +30,10 @@ import (
 	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
+<<<<<<< HEAD
 	"emr-backend/internal/reports"
+=======
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -140,7 +143,14 @@ func main() {
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
+<<<<<<< HEAD
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	pharmacyRepo := pharmacy.NewRepository(db)
+	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
+	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
+
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -170,6 +180,7 @@ func main() {
 		Allergies:      allergiesHandler,
 		Laboratory:     laboratoryHandler,
 <<<<<<< HEAD
+<<<<<<< HEAD
 		Pharmacy:       pharmacyHandler,
 		Billing:        billingHandler,
 		Admissions:     admissionsHandler,
@@ -178,6 +189,9 @@ func main() {
 		Notifications:  notificationsHandler,
 	}, hub, cfg.JWTSecret)
 =======
+=======
+		Pharmacy:       pharmacyHandler,
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 	}, cfg.JWTSecret)
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 

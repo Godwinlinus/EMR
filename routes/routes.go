@@ -23,7 +23,10 @@ import (
 	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
+<<<<<<< HEAD
 	"emr-backend/internal/reports"
+=======
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -44,6 +47,7 @@ type Handlers struct {
 	Allergies      *allergies.Handler
 	Laboratory     *laboratory.Handler
 <<<<<<< HEAD
+<<<<<<< HEAD
 	Pharmacy       *pharmacy.Handler
 	Billing        *billing.Handler
 	Admissions     *admissions.Handler
@@ -52,6 +56,9 @@ type Handlers struct {
 	Notifications  *notifications.Handler
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	Pharmacy       *pharmacy.Handler
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
@@ -72,6 +79,7 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 	allergies.RegisterRoutes(api, h.Allergies, jwtSecret)
 	laboratory.RegisterRoutes(api, h.Laboratory, jwtSecret)
 <<<<<<< HEAD
+<<<<<<< HEAD
 	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
 	billing.RegisterRoutes(api, h.Billing, jwtSecret)
 	admissions.RegisterRoutes(api, h.Admissions, jwtSecret)
@@ -81,4 +89,7 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 	websocket.RegisterRoutes(api, hub, jwtSecret)
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 }

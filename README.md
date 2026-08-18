@@ -6,6 +6,7 @@ Records system.
 **Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
 vitals, diagnoses, clinical notes, medical history, allergies),
 <<<<<<< HEAD
+<<<<<<< HEAD
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
 Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
 Inventory (items, stock movements), Reports (patients/appointments/revenue
@@ -16,6 +17,11 @@ Appointments, Laboratory (orders, results).
 **Not implemented:** Pharmacy, Billing, Admissions, Inventory,
 Reports, WebSockets, Deployment.
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions).
+**Not implemented:** Billing, Admissions, Inventory, Reports, WebSockets,
+Deployment.
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 
 ## Stack
 
@@ -282,6 +288,9 @@ same transaction — an order only reaches `completed` this way, never through
 `PATCH /lab-orders/:id/status`, so a completed order always has a result.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 ### Pharmacy — `pharmacy.prescriptions.view` / `.create` / `.dispense` / `.cancel`
 
 ```
@@ -299,6 +308,7 @@ A prescription starts `pending` and moves to exactly one final state,
 `dispensed` or `cancelled` — both write endpoints only affect a `pending`
 row, so a dispensed prescription can't later be cancelled or re-dispensed.
 
+<<<<<<< HEAD
 ### Billing — `billing.invoice.view` / `.create` / `.cancel`, `billing.payment.view` / `.create`
 
 ```
@@ -415,6 +425,8 @@ Three events currently fire, each from the module whose action causes it:
 
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 ---
 
 ## Conventions
