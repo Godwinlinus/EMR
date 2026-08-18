@@ -15,6 +15,7 @@ import (
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/patients"
+	"emr-backend/internal/pharmacy"
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -33,6 +34,7 @@ type Handlers struct {
 	MedicalHistory *medicalhistory.Handler
 	Allergies      *allergies.Handler
 	Laboratory     *laboratory.Handler
+	Pharmacy       *pharmacy.Handler
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
@@ -52,4 +54,5 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
 	medicalhistory.RegisterRoutes(api, h.MedicalHistory, jwtSecret)
 	allergies.RegisterRoutes(api, h.Allergies, jwtSecret)
 	laboratory.RegisterRoutes(api, h.Laboratory, jwtSecret)
+	pharmacy.RegisterRoutes(api, h.Pharmacy, jwtSecret)
 }

@@ -22,6 +22,7 @@ import (
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/patients"
+	"emr-backend/internal/pharmacy"
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -101,6 +102,10 @@ func main() {
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
+	pharmacyRepo := pharmacy.NewRepository(db)
+	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
+	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
+
 	app := fiber.New(fiber.Config{
 		AppName:               cfg.AppName,
 		ErrorHandler:          middleware.NewErrorHandler(log),
@@ -129,6 +134,7 @@ func main() {
 		MedicalHistory: medicalHistoryHandler,
 		Allergies:      allergiesHandler,
 		Laboratory:     laboratoryHandler,
+		Pharmacy:       pharmacyHandler,
 	}, cfg.JWTSecret)
 
 	go func() {
