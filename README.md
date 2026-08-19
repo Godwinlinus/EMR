@@ -14,6 +14,7 @@ Inventory (items, stock movements), Reports (patients/appointments/revenue
 summaries), WebSockets (real-time push notifications).
 **Not implemented:** Deployment.
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 Appointments, Laboratory (orders, results).
 **Not implemented:** Pharmacy, Billing, Admissions, Inventory,
@@ -38,6 +39,8 @@ summaries).
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 =======
 >>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 
 ## Stack
 
@@ -416,8 +419,11 @@ own, `from`/`to` are both required and `to` is inclusive of that whole day.
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 ### WebSockets / Notifications
 
 ```
@@ -451,6 +457,7 @@ Three events currently fire, each from the module whose action causes it:
 - `admission_alert` — admitting a patient notifies every active user holding the `NURSE` role.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 =======
@@ -461,6 +468,8 @@ Three events currently fire, each from the module whose action causes it:
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 =======
 >>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 ---
 
 ## Conventions
