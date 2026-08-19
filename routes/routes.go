@@ -17,12 +17,14 @@ import (
 	"emr-backend/internal/inventory"
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
+	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
 	"emr-backend/internal/reports"
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
+	"emr-backend/websocket"
 )
 
 type Handlers struct {
@@ -43,9 +45,10 @@ type Handlers struct {
 	Admissions     *admissions.Handler
 	Inventory      *inventory.Handler
 	Reports        *reports.Handler
+	Notifications  *notifications.Handler
 }
 
-func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
+func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
 	registerHealth(app, db)
 
 	api := app.Group("/api/v1")
@@ -67,4 +70,6 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, jwtSecret string) {
 	admissions.RegisterRoutes(api, h.Admissions, jwtSecret)
 	inventory.RegisterRoutes(api, h.Inventory, jwtSecret)
 	reports.RegisterRoutes(api, h.Reports, jwtSecret)
+	notifications.RegisterRoutes(api, h.Notifications, jwtSecret)
+	websocket.RegisterRoutes(api, hub, jwtSecret)
 }

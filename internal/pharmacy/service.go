@@ -5,15 +5,17 @@ import (
 	"strconv"
 
 	"emr-backend/internal/audit"
+	"emr-backend/internal/notifications"
 )
 
 type Service struct {
-	repo  *Repository
-	audit *audit.Service
+	repo   *Repository
+	audit  *audit.Service
+	notify *notifications.Service
 }
 
-func NewService(repo *Repository, auditSvc *audit.Service) *Service {
-	return &Service{repo: repo, audit: auditSvc}
+func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
 }
 
 func (s *Service) Create(ctx context.Context, actorID uint64, in CreateInput, ip string) (*Prescription, error) {
@@ -51,6 +53,10 @@ func (s *Service) Create(ctx context.Context, actorID uint64, in CreateInput, ip
 		EntityType: "prescription", EntityID: strconv.FormatUint(created.ID, 10),
 		NewData: ToResponse(created), IPAddress: ip,
 	})
+
+	s.notify.NotifyRole(ctx, "PHARMACIST", "prescription_pending", "New prescription to dispense",
+		created.MedicationName+" "+created.Dosage,
+		map[string]uint64{"prescription_id": created.ID, "patient_id": created.PatientID})
 
 	return created, nil
 }
