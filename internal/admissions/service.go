@@ -5,15 +5,17 @@ import (
 	"strconv"
 
 	"emr-backend/internal/audit"
+	"emr-backend/internal/notifications"
 )
 
 type Service struct {
-	repo  *Repository
-	audit *audit.Service
+	repo   *Repository
+	audit  *audit.Service
+	notify *notifications.Service
 }
 
-func NewService(repo *Repository, auditSvc *audit.Service) *Service {
-	return &Service{repo: repo, audit: auditSvc}
+func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
 }
 
 func (s *Service) CreateBed(ctx context.Context, actorID uint64, in CreateBedInput, ip string) (*Bed, error) {
@@ -56,6 +58,10 @@ func (s *Service) Create(ctx context.Context, actorID uint64, in CreateInput, ip
 		EntityType: "admission", EntityID: strconv.FormatUint(created.ID, 10),
 		NewData: ToResponse(created), IPAddress: ip,
 	})
+
+	s.notify.NotifyRole(ctx, "NURSE", "admission_alert", "New admission",
+		"A patient has been admitted and needs ward attention",
+		map[string]uint64{"admission_id": created.ID, "patient_id": created.PatientID, "bed_id": created.BedID})
 
 	return created, nil
 }

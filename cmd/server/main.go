@@ -24,6 +24,7 @@ import (
 	"emr-backend/internal/inventory"
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
+	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
 	"emr-backend/internal/reports"
@@ -33,6 +34,7 @@ import (
 	"emr-backend/middleware"
 	"emr-backend/pkg/logger"
 	"emr-backend/routes"
+	"emr-backend/websocket"
 )
 
 func main() {
@@ -58,6 +60,11 @@ func main() {
 	log.Info().Msg("database migrations up to date")
 
 	auditSvc := audit.NewService(db, log)
+
+	hub := websocket.NewHub(log)
+	notificationsRepo := notifications.NewRepository(db)
+	notificationsSvc := notifications.NewService(notificationsRepo, hub, log)
+	notificationsHandler := notifications.NewHandler(notificationsSvc)
 
 	usersRepo := users.NewRepository(db)
 	usersSvc := users.NewService(usersRepo, auditSvc)
@@ -103,11 +110,11 @@ func main() {
 	allergiesHandler := allergies.NewHandler(allergiesSvc)
 
 	laboratoryRepo := laboratory.NewRepository(db)
-	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
+	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc, notificationsSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
 	pharmacyRepo := pharmacy.NewRepository(db)
-	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
+	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc, notificationsSvc)
 	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
 
 	billingRepo := billing.NewRepository(db)
@@ -115,7 +122,7 @@ func main() {
 	billingHandler := billing.NewHandler(billingSvc)
 
 	admissionsRepo := admissions.NewRepository(db)
-	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc)
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
 	admissionsHandler := admissions.NewHandler(admissionsSvc)
 
 	inventoryRepo := inventory.NewRepository(db)
@@ -158,7 +165,8 @@ func main() {
 		Admissions:     admissionsHandler,
 		Inventory:      inventoryHandler,
 		Reports:        reportsHandler,
-	}, cfg.JWTSecret)
+		Notifications:  notificationsHandler,
+	}, hub, cfg.JWTSecret)
 
 	go func() {
 		log.Info().Str("addr", cfg.Addr()).Msg("starting server")
