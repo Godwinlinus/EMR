@@ -8,8 +8,8 @@ vitals, diagnoses, clinical notes, medical history, allergies),
 Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
 Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
 Inventory (items, stock movements), Reports (patients/appointments/revenue
-summaries).
-**Not implemented:** WebSockets, Deployment.
+summaries), WebSockets (real-time push notifications).
+**Not implemented:** Deployment.
 
 ## Stack
 
@@ -29,6 +29,7 @@ internal/         one package per module, each: handler -> service -> repository
 middleware/       request id, logging, recovery, auth, rbac, error handler
 pkg/              response envelope, pagination, validation, typed errors, jwt, hashing, logger
 routes/           route registration
+websocket/        connection registry (Hub) + the /ws upgrade handler
 ```
 
 ## Setup
@@ -373,6 +374,38 @@ own, `from`/`to` are both required and `to` is inclusive of that whole day.
 `revenue-summary` returns `total_invoiced`, `total_collected`,
 `outstanding`, and `collected_by_method`.
 
+### WebSockets / Notifications
+
+```
+GET /ws?token=<access_token>                                          connect (WebSocket upgrade)
+
+GET   /notifications?unread_only=&page=&limit=      view    paginated, always the caller's own
+PATCH /notifications/:id/read                          mark read
+PATCH /notifications/read-all                           mark all read
+```
+
+`GET /ws` is a WebSocket upgrade, not a normal REST call — the access
+token travels as `?token=` because a browser's native WebSocket API can't
+set an `Authorization` header on the upgrade request (a header is still
+accepted too, for clients that can set one). Once connected, the server
+pushes JSON frames shaped `{ "event": "notification", "notification": {...} }`
+whenever an event targets that user. No dedicated permission gates
+`/notifications` — it's always scoped to the caller's own rows via the
+access token, same as "my profile" would be.
+
+A notification is always persisted first, then pushed live on a
+best-effort basis — a push failure (e.g. the user isn't currently
+connected) is logged and swallowed, never surfaced to the caller, so the
+business operation that triggered it (recording a lab result, say) always
+succeeds independently of delivery. `GET /notifications` is the fallback
+for anything missed while offline.
+
+Three events currently fire, each from the module whose action causes it:
+
+- `lab_result_ready` — recording a lab result notifies the order's `provider_id` (the ordering doctor).
+- `prescription_pending` — creating a prescription notifies every active user holding the `PHARMACIST` role.
+- `admission_alert` — admitting a patient notifies every active user holding the `NURSE` role.
+
 ---
 
 ## Conventions
@@ -382,3 +415,5 @@ own, `from`/`to` are both required and `to` is inclusive of that whole day.
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.
+- `websocket` (the connection registry/Hub) has no `internal/*` dependencies, same reasoning as `pkg/jwtauth`: `internal/notifications` depends on it to push, so it must not depend back. A module that wants to notify a user takes `*notifications.Service` as a constructor dependency (see `internal/laboratory`, `internal/pharmacy`, `internal/admissions`) and calls `Notify`/`NotifyRole` after its own write succeeds — never inside the same DB transaction, and never returning an error, so a notification failure can't fail the write that triggered it.
+- Route registration: attach auth per-route or via `router.Group("/prefix", auth)`, never `router.Group("", auth)` — an empty-prefix group matches every path on the shared router, silently leaking that middleware onto every route registered after it.
