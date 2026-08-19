@@ -64,6 +64,7 @@ type Handlers struct {
 	Inventory      *inventory.Handler
 	Reports        *reports.Handler
 	Notifications  *notifications.Handler
+<<<<<<< HEAD
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 =======
@@ -76,6 +77,8 @@ type Handlers struct {
 	Inventory      *inventory.Handler
 	Reports        *reports.Handler
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
@@ -106,6 +109,7 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 	reports.RegisterRoutes(api, h.Reports, jwtSecret)
 	notifications.RegisterRoutes(api, h.Notifications, jwtSecret)
 	websocket.RegisterRoutes(api, hub, jwtSecret)
+<<<<<<< HEAD
 =======
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
 =======
@@ -118,4 +122,6 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 	inventory.RegisterRoutes(api, h.Inventory, jwtSecret)
 	reports.RegisterRoutes(api, h.Reports, jwtSecret)
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 }

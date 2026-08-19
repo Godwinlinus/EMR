@@ -6,6 +6,7 @@ import (
 
 	"emr-backend/internal/audit"
 <<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/notifications"
 )
 
@@ -18,16 +19,25 @@ type Service struct {
 func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
 	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
 =======
+=======
+	"emr-backend/internal/notifications"
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 )
 
 type Service struct {
-	repo  *Repository
-	audit *audit.Service
+	repo   *Repository
+	audit  *audit.Service
+	notify *notifications.Service
 }
 
+<<<<<<< HEAD
 func NewService(repo *Repository, auditSvc *audit.Service) *Service {
 	return &Service{repo: repo, audit: auditSvc}
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 }
 
 func (s *Service) CreateBed(ctx context.Context, actorID uint64, in CreateBedInput, ip string) (*Bed, error) {
@@ -72,12 +82,18 @@ func (s *Service) Create(ctx context.Context, actorID uint64, in CreateInput, ip
 	})
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 	s.notify.NotifyRole(ctx, "NURSE", "admission_alert", "New admission",
 		"A patient has been admitted and needs ward attention",
 		map[string]uint64{"admission_id": created.ID, "patient_id": created.PatientID, "bed_id": created.BedID})
 
+<<<<<<< HEAD
 =======
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 	return created, nil
 }
 

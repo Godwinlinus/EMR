@@ -125,6 +125,9 @@ func main() {
 
 	laboratoryRepo := laboratory.NewRepository(db)
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc, notificationsSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
@@ -138,10 +141,14 @@ func main() {
 
 	admissionsRepo := admissions.NewRepository(db)
 <<<<<<< HEAD
+<<<<<<< HEAD
 	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
 =======
 	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc)
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 	admissionsHandler := admissions.NewHandler(admissionsSvc)
 
 	inventoryRepo := inventory.NewRepository(db)
@@ -212,6 +219,7 @@ func main() {
 		Reports:        reportsHandler,
 		Notifications:  notificationsHandler,
 	}, hub, cfg.JWTSecret)
+<<<<<<< HEAD
 =======
 =======
 		Pharmacy:       pharmacyHandler,
@@ -225,6 +233,8 @@ func main() {
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	}, cfg.JWTSecret)
 >>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
 
 	go func() {
 		log.Info().Str("addr", cfg.Addr()).Msg("starting server")
