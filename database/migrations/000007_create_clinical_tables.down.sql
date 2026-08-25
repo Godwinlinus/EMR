@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS allergies;
+DROP TABLE IF EXISTS medical_histories;
+DROP TABLE IF EXISTS clinical_notes;
+DROP TABLE IF EXISTS diagnoses;
+DROP TABLE IF EXISTS vitals;
+DROP TABLE IF EXISTS encounters;

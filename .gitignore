@@ -1,0 +1,10 @@
+.env
+*.log
+/bin/
+/tmp/
+storage/
+*.exe
+*.test
+.vscode/
+.idea/
+/postman
