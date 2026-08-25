@@ -1,6 +1,8 @@
-
+import { useAuthStorageSync } from "@/hooks/useAuthStorageSync";
 
 function App() {
+  useAuthStorageSync();
+  
   return (
     <>
       <section>
