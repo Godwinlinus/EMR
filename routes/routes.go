@@ -82,6 +82,7 @@ type Handlers struct {
 }
 
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
+	registerRoot(app)
 	registerHealth(app, db)
 
 	api := app.Group("/api/v1")

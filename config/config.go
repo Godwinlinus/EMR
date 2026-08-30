@@ -1,12 +1,32 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"os"
 	"time"
 
 	"github.com/joho/godotenv"
 )
+
+// minJWTSecretLen is the shortest secret worth accepting for HS256; below
+// this an offline brute force against a captured token becomes practical.
+const minJWTSecretLen = 32
+
+// isLocalEnv reports whether APP_ENV names an environment where a missing
+// JWT_SECRET is a developer convenience rather than a deployment fault.
+func isLocalEnv(appEnv string) bool {
+	return appEnv == "development" || appEnv == "test" || appEnv == "local"
+}
+
+func randomSecret() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
 
 type Config struct {
 	AppName string
@@ -68,11 +88,26 @@ func Load() (*Config, error) {
 	}
 	cfg.JWTRefreshExpiry = refreshExpiry
 
-	if cfg.AppEnv == "production" && cfg.JWTSecret == "" {
-		return nil, fmt.Errorf("JWT_SECRET must be set in production")
-	}
+	// Fail closed: only an explicitly local environment may fall back to a
+	// generated secret. Keying off "is production" instead meant any
+	// unrecognised APP_ENV (unset, "prod", "staging") silently signed tokens
+	// with a hardcoded key that is visible in the repository.
 	if cfg.JWTSecret == "" {
-		cfg.JWTSecret = "dev-only-insecure-secret-change-me"
+		if !isLocalEnv(cfg.AppEnv) {
+			return nil, fmt.Errorf("JWT_SECRET must be set when APP_ENV is %q", cfg.AppEnv)
+		}
+
+		// Random per boot, so a forgotten secret invalidates tokens on restart
+		// rather than making every developer's tokens interchangeable.
+		secret, err := randomSecret()
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate a development JWT secret: %w", err)
+		}
+		cfg.JWTSecret = secret
+	}
+
+	if len(cfg.JWTSecret) < minJWTSecretLen {
+		return nil, fmt.Errorf("JWT_SECRET must be at least %d characters", minJWTSecretLen)
 	}
 
 	return cfg, nil

@@ -9,6 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/gofiber/fiber/v2/middleware/helmet"
 
 	"emr-backend/config"
 	"emr-backend/database"
@@ -181,14 +182,31 @@ func main() {
 =======
 >>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	app := fiber.New(fiber.Config{
-		AppName:               cfg.AppName,
-		ErrorHandler:          middleware.NewErrorHandler(log),
+		AppName:      cfg.AppName,
+		ErrorHandler: middleware.NewErrorHandler(log),
+		// Every endpoint takes small JSON bodies; the 4MB default is far more
+		// than any of them need and only widens the memory-exhaustion surface.
+		BodyLimit:             1 * 1024 * 1024,
 		DisableStartupMessage: cfg.AppEnv == "production",
 	})
 
 	app.Use(middleware.RequestID())
 	app.Use(middleware.Recovery(log))
 	app.Use(middleware.Logger(log))
+	app.Use(helmet.New(helmet.Config{
+		XFrameOptions:  "DENY",
+		ReferrerPolicy: "no-referrer",
+		// This API is consumed cross-origin by the SPA by design, so the
+		// helmet default of same-origin CORP/COEP is wrong here. CORS is what
+		// actually gates access; these two would only mislead.
+		CrossOriginResourcePolicy: "cross-origin",
+		CrossOriginEmbedderPolicy: "unsafe-none",
+		// Nothing here is a browser-rendered document, so lock scripting off
+		// entirely for the error pages Fiber can still emit.
+		ContentSecurityPolicy: "default-src 'none'; frame-ancestors 'none'",
+		// Enabled only under TLS, so it is inert in local HTTP development.
+		HSTSMaxAge: 31536000,
+	}))
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: cfg.CORSOrigins,
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization",

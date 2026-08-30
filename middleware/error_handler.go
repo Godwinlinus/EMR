@@ -61,6 +61,8 @@ func statusFor(appErr *apperrors.AppError) (int, string) {
 		return fiber.StatusUnauthorized, appErr.Message
 	case apperrors.KindForbidden:
 		return fiber.StatusForbidden, appErr.Message
+	case apperrors.KindRateLimited:
+		return fiber.StatusTooManyRequests, appErr.Message
 	case apperrors.KindValidation:
 		return fiber.StatusBadRequest, appErr.Message
 	case apperrors.KindConflict:

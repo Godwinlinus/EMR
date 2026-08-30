@@ -42,7 +42,10 @@ func (s *Service) Login(ctx context.Context, username, password, userAgent, ip s
 
 	if user.Status != users.StatusActive {
 		s.audit.Log(ctx, audit.Entry{UserID: &user.ID, Action: audit.ActionLoginFailed, Module: "AUTH", EntityType: "user", EntityID: idStr(user.ID), IPAddress: ip})
-		return nil, apperrors.Forbidden("account is not active")
+		// Same 401 as a bad password. A distinct "account is not active"
+		// reply confirms the username exists, which is exactly the account
+		// enumeration the generic message above is there to prevent.
+		return nil, apperrors.Unauthorized("invalid username or password")
 	}
 
 	if !hash.VerifyPassword(user.PasswordHash, password) {
@@ -68,6 +71,28 @@ func (s *Service) Login(ctx context.Context, username, password, userAgent, ip s
 
 func (s *Service) Refresh(ctx context.Context, refreshToken, userAgent, ip string) (*TokenPair, error) {
 	tokenHash := hashToken(refreshToken)
+
+	// Reuse detection. Rotation alone only makes a stolen token single-use;
+	// without this, whichever party refreshes first silently takes over the
+	// chain and the victim just sees an ordinary 401. A presented token that
+	// exists but is already revoked means someone replayed it, so we drop
+	// every session for that user and force a real login.
+	if known, err := s.repo.FindByHash(ctx, tokenHash); err != nil {
+		return nil, err
+	} else if known != nil && known.RevokedAt != nil {
+		if err := s.repo.RevokeAllForUser(ctx, known.UserID); err != nil {
+			return nil, err
+		}
+		s.audit.Log(ctx, audit.Entry{
+			UserID:     &known.UserID,
+			Action:     audit.ActionTokenReuse,
+			Module:     "AUTH",
+			EntityType: "user",
+			EntityID:   idStr(known.UserID),
+			IPAddress:  ip,
+		})
+		return nil, apperrors.Unauthorized("session revoked, please sign in again")
+	}
 
 	session, err := s.repo.FindActiveByHash(ctx, tokenHash)
 	if err != nil {
