@@ -44,6 +44,37 @@ func (r *Repository) FindActiveByHash(ctx context.Context, tokenHash string) (*S
 	return &s, nil
 }
 
+// FindByHash returns the session for a token hash regardless of whether it
+// has been revoked or expired. Refresh uses it to tell "no such token" apart
+// from "a token we already rotated away" — the latter means two parties hold
+// the same refresh token, which is the signature of a stolen one.
+func (r *Repository) FindByHash(ctx context.Context, tokenHash string) (*Session, error) {
+	var s Session
+	err := r.db.GetContext(ctx, &s, `
+		SELECT * FROM sessions
+		WHERE refresh_token_hash = ?
+		LIMIT 1`, tokenHash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, apperrors.Database("failed to look up session", err)
+	}
+	return &s, nil
+}
+
+// RevokeAllForUser kills every live session a user has. Called when a
+// replayed refresh token indicates the user's token family is compromised.
+func (r *Repository) RevokeAllForUser(ctx context.Context, userID uint64) error {
+	_, err := r.db.ExecContext(ctx, `
+		UPDATE sessions SET revoked_at = NOW()
+		WHERE user_id = ? AND revoked_at IS NULL`, userID)
+	if err != nil {
+		return apperrors.Database("failed to revoke user sessions", err)
+	}
+	return nil
+}
+
 func (r *Repository) Revoke(ctx context.Context, id uint64) error {
 	_, err := r.db.ExecContext(ctx, `UPDATE sessions SET revoked_at = NOW() WHERE id = ?`, id)
 	if err != nil {

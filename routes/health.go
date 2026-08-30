@@ -3,7 +3,22 @@ package routes
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
+
+	"emr-backend/pkg/response"
 )
+
+// registerRoot answers GET / so hitting the API host in a browser reports what
+// the service is instead of the bare 404 envelope. The API itself lives under
+// /api/v1; nothing functional is served from the root.
+func registerRoot(app *fiber.App) {
+	app.Get("/", func(c *fiber.Ctx) error {
+		return response.OK(c, "EMR API", fiber.Map{
+			"service": c.App().Config().AppName,
+			"api":     "/api/v1",
+			"health":  []string{"/health", "/health/live", "/health/ready"},
+		})
+	})
+}
 
 // registerHealth wires the three health endpoints from spec section 30.
 // /health and /health/live report the process is up; /health/ready also

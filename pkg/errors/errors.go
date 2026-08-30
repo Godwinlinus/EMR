@@ -17,6 +17,7 @@ const (
 	KindConflict     Kind = "CONFLICT"
 	KindDatabase     Kind = "DATABASE"
 	KindInternal     Kind = "INTERNAL"
+	KindRateLimited  Kind = "RATE_LIMITED"
 )
 
 // AppError is the typed error every service/repository should return for
@@ -57,6 +58,10 @@ func Unauthorized(message string) *AppError {
 
 func Forbidden(message string) *AppError {
 	return New(KindForbidden, message)
+}
+
+func TooManyRequests(message string) *AppError {
+	return New(KindRateLimited, message)
 }
 
 func Conflict(message string) *AppError {
