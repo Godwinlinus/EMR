@@ -10,6 +10,8 @@ const (
 	ActionLoginFailed    Action = "LOGIN_FAILED"
 	ActionLogout         Action = "LOGOUT"
 	ActionPasswordChange Action = "PASSWORD_CHANGE"
+	// ActionTokenReuse records a replayed refresh token — treated as theft.
+	ActionTokenReuse Action = "TOKEN_REUSE"
 )
 
 // Entry is what callers build; Log/LogTx handle serialization and insertion.
