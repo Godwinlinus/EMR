@@ -33,7 +33,7 @@ export interface Response {
     patient_id: number;
     provider_id: number;
     appointment_type: string;
-    scheduled_stared: string;
+    scheduled_start: string;
     scheduled_end: string;
     status: Status;
     reason?: string | null;

@@ -1,18 +1,4 @@
-export type MedicalHistoryStatus =
-    | "resolved"
-    | "archived";
-
-export interface CreateInput {
-    patient_id: number;
-    condition_name: string;
-    notes?: string;
-    diagnosed_date?: string;
-}
-
-export interface StatusInput {
-    status: MedicalHistoryStatus;
-    reason?: string;
-}
+import type { MedicalHistoryStatus } from "./schemas/schema";
 
 export interface Response {
     id: number;

@@ -11,17 +11,22 @@ import type {
 import type { ApiPaginated } from "@/types/api";
 
 export const appointments = {
-    create: (data: CreateInput) => {
+    create: (data: CreateInput, idempotencyKey?: string) => 
         apiClient.post<Response>(
             API_ENDPOINTS.appointments.appointments,
-            data
-        )
-    },
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
-    get: (id: number) =>
+    get: (id: number, idempotencyKey?: string) =>
         apiClient.get<Response>(
-            API_ENDPOINTS.appointments.appointment(id)
-    ),
+            API_ENDPOINTS.appointments.appointment(id),
+            {
+                idempotencyKey,
+            }
+        ),
 
     listByPatient: (
         patientId: number,
@@ -34,7 +39,6 @@ export const appointments = {
             API_ENDPOINTS.appointments.byPatient(patientId),
             {
                 params,
-                includeMeta: true,
             }
     ),
 
@@ -51,28 +55,40 @@ export const appointments = {
 
     updateStatus: (
         id: number, 
-        data: StatusInput
+        data: StatusInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.appointments.updateStatus(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     reschedule: (
         id: number,
-        data: RescheduleInput
+        data: RescheduleInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch<Response>(
             API_ENDPOINTS.appointments.reschedule(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     cancel: (
         id: number,
-        data: CancelInput
+        data: CancelInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.appointments.cancel(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 }

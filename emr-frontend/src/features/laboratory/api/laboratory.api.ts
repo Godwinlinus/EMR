@@ -2,21 +2,26 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    CreateOrderInput,
-    OrderStatusInput,
     OrderResponse,
-    CreateResultInput,
     ResultResponse,
 } from "../types";
+import type {
+    CreateResultInput,
+    CreateOrderInput,
+    OrderStatusInput,
+} from "../schemas/schema"
 import type { ApiPaginated } from "@/types/api";
 
 export const laboratoryApi = {
     // Lab orders
-    createOrder: (data: CreateOrderInput) =>
+    createOrder: (data: CreateOrderInput, idempotencyKey?: string) =>
         apiClient.post<OrderResponse>(
             API_ENDPOINTS.laboratory.labOrders,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     getOrder: (id: number) =>
         apiClient.get<OrderResponse>(
@@ -33,8 +38,7 @@ export const laboratoryApi = {
         apiClient.get<ApiPaginated<OrderResponse[]>>(
             API_ENDPOINTS.laboratory.ordersByPatient(patientId),
             { 
-                params,
-                includeMeta: true,
+                params
             }
     ),
 
@@ -45,19 +49,26 @@ export const laboratoryApi = {
 
     updateOrderStatus: (
         id: number,
-        data: OrderStatusInput
+        data: OrderStatusInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch<OrderResponse>(
             API_ENDPOINTS.laboratory.updateOrderStatus(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     // Lab results
-    createResult: (data: CreateResultInput) =>
+    createResult: (data: CreateResultInput, idempotencyKey?: string) =>
         apiClient.post<ResultResponse>(
             API_ENDPOINTS.laboratory.labResults,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     listResultsByPatient: (
         patientId: number,

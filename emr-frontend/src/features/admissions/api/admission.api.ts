@@ -12,10 +12,13 @@ import type { ApiPaginated } from "@/types/api";
 
 export const admissionsApi = {
     // Beds
-    createBed: (data: CreateBed) =>
+    createBed: (data: CreateBed, idempotencyKey?: string) =>
         apiClient.post<BedResponse>(
             API_ENDPOINTS.admissions.beds,
-            data
+            data, 
+            {
+                idempotencyKey,
+            }
     ),
 
     listBeds: () =>
@@ -24,10 +27,13 @@ export const admissionsApi = {
     ),
 
     // Admissions
-    create: (data: CreateInput) =>
+    create: (data: CreateInput, idempotencyKey?: string) =>
         apiClient.post<Response>(
             API_ENDPOINTS.admissions.admissions,
-            data
+            data, 
+            {
+                idempotencyKey,
+            }
     ),
 
     get: (id: number) =>
@@ -44,33 +50,40 @@ export const admissionsApi = {
     ) =>
         apiClient.get<ApiPaginated<Response[]>>(
             API_ENDPOINTS.admissions.byPatient(patientId),
-            {
-                params,
-                includeMeta: true
-            }
+            { params }
     ),
 
-    listByStatus: () => {
-        apiClient.get<Response>(
-            API_ENDPOINTS.admissions.admissions
-        )
-    },
+    listByStatus: ( status?: string) =>
+        apiClient.get<Response[]>(
+            API_ENDPOINTS.admissions.admissions,
+            {
+                params: {status}
+            }
+        ),
 
     transfer: (
         id: number,
-        data: TransferInput
+        data: TransferInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch<Response>(
             API_ENDPOINTS.admissions.transfer(id),
-            data
+            data, 
+            {
+                idempotencyKey
+            }
     ),
 
     dischargeAdmission: (
         id: number,
-        data?: DischargeInput
+        data?: DischargeInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.admissions.discharge(id),
-        data
+        data, 
+        {
+            idempotencyKey
+        }
     ),
 };

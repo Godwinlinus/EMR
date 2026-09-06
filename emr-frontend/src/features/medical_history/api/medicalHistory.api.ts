@@ -2,17 +2,22 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    CreateInput,
-    StatusInput,
     Response,
 } from "../types";
+import type {
+    CreateInput,
+    StatusInput,
+} from "../schemas/schema";
 
 export const medicalHistoryApi = {
-    create: (data: CreateInput) =>
+    create: (data: CreateInput, idempotencyKey?: string) =>
         apiClient.post<Response>(
             API_ENDPOINTS.medicalHistory.medicalHistory,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     listByPatient: (patientId: number) =>
         apiClient.get<Response[]>(
@@ -21,10 +26,14 @@ export const medicalHistoryApi = {
 
     updateStatus: (
         id: number,
-        data: StatusInput
+        data: StatusInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.medicalHistory.updateStatus(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 };

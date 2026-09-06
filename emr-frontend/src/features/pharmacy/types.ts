@@ -1,19 +1,4 @@
-export interface CreateInput {
-    patient_id: number;
-    encounter_id: number;
-    provider_id: number;
-    medication_name: string;
-    dosage: string;
-    frequency: string;
-    duration?: string;
-    route?: string;
-    quantity?: number;
-    instructions?: string;
-}
-
-export interface Cancel {
-    reason: string;
-}
+import type { PrescriptionStatus } from "./schemas/schema";
 
 export interface Response {
     id: number;
@@ -34,5 +19,3 @@ export interface Response {
     created_at: string;
     updated_at: string;
 }
-
-export type PrescriptionStatus = string;

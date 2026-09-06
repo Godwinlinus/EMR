@@ -9,24 +9,26 @@ import type {
 
 export const allergiesAPI = {
 
-    create: (data: CreateInput) => {
+    create: (data: CreateInput, idempotencyKey?: string) => 
         apiClient.post<Response>(
             API_ENDPOINTS.allergies.allergies,
-            data
-        )
-    },
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
-    listByPatient:(patientId: number) => {
+    listByPatient:(patientId: number) => 
         apiClient.get<Response[]>(
             API_ENDPOINTS.allergies.byPatient(patientId)
-        )
-    },
+        ),
 
-    archive:(id: number, data:ArchiveInput) => {
+    archive:(id: number, data: ArchiveInput, idempotencyKey?: string) => 
         apiClient.patch(
             API_ENDPOINTS.allergies.archive(id),
-            data
-        )
-    }
-
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 }

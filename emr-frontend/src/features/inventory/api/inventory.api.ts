@@ -2,19 +2,25 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    CreateItemInput,
-    CreateMovementInput,
     ItemResponse,
     MovementResponse,
 } from "../types";
+import type {
+    CreateItemInput,
+    CreateMovementInput,
+} from "../schemas/schema";
+import type { ApiPaginated } from "@/types/api";
 
 export const inventoryApi = {
     // Items
-    createItem: (data: CreateItemInput) =>
+    createItem: (data: CreateItemInput, idempotencyKey?: string) =>
         apiClient.post<ItemResponse>(
             API_ENDPOINTS.inventory.inventoryItems,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     getItem: (id: number) =>
         apiClient.get<ItemResponse>(
@@ -26,20 +32,22 @@ export const inventoryApi = {
         limit?: number;
     }
     ) =>
-        apiClient.get<ItemResponse>(
+        apiClient.get<ApiPaginated<ItemResponse[]>>(
             API_ENDPOINTS.inventory.inventoryItems,
             { 
-                params,
-                includeMeta: true,
+                params
             }
     ),
 
     // Movements
-    createMovement: (data: CreateMovementInput) =>
+    createMovement: (data: CreateMovementInput, idempotencyKey?: string) =>
         apiClient.post<MovementResponse>(
             API_ENDPOINTS.inventory.stockMovements,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     listItemMovements: (id: number) =>
         apiClient.get<MovementResponse[]>(

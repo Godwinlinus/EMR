@@ -1,23 +1,4 @@
-export type InvoiceStatus = 
-    | "unpaid"
-    | "partially_paid"
-    | "paid"
-    | "cancelled";
-
-export type PaymentMethod =
-	| "cash"
-	| "card"
-	| "transfer"
-	| "hmo"
-	| "other";
-
-
-export interface InvoiceItemInput {
-    description: string;
-    quantity?: number;
-    unit_price: number;
-}
-
+import type { InvoiceStatus, PaymentMethod } from "./schemas/schema";
 export interface InvoiceItemResponse {
     id: number;
     invoice_id: number;
@@ -26,13 +7,6 @@ export interface InvoiceItemResponse {
     unit_price: number;
     amount: number;
 }
-
-export interface CreateInvoiceInput {
-    patient_id: number;
-    encounter_id?: number;
-    notes?: string;
-    items: InvoiceItemInput[];
-} 
 
 export interface InvoiceResponse {
     id: number;
@@ -45,17 +19,6 @@ export interface InvoiceResponse {
     cancellation_reason: string | null;
     created_at: string;
     updated_at: string;
-}
-
-export interface CancelInvoiceInput {
-    reason: string;
-}
-
-export interface CreatePaymentInput {
-    invoice_id: number;
-    amount: number;
-    method?: PaymentMethod;
-    reference?: string;
 }
 
 export interface PaymentResponse {

@@ -56,8 +56,6 @@ export const API_ENDPOINTS = {
             `/patients/${patientId}/invoices`,
         paymentsByPatient: (patientId: number) =>
             `/patients/${patientId}/payments`,
-        paymentsByInvoice: (id: number) => 
-            `/inoices/${id}/payments`,
         invoiceItems: (invoiceId: number) =>
             `/invoices/${invoiceId}/items`,
         invoicePayments: (invoiceId: number) =>

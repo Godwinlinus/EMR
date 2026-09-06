@@ -4,16 +4,19 @@ import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 import type {
     CreateInput,
     Cancel,
-    Response,
-} from "../types";
+} from "../schemas/schema";
+import type { Response } from "../types"
 import type { ApiPaginated } from "@/types/api";
 
 export const pharmacyApi = {
     // Prescriptions
-    create: (data: CreateInput) =>
+    create: (data: CreateInput, idempotencyKey?: string) =>
         apiClient.post<Response>(
             API_ENDPOINTS.pharmacy.prescriptions,
-            data
+            data,
+            {
+                idempotencyKey
+            }
         ),
 
     get: (id: number) =>
@@ -31,8 +34,7 @@ export const pharmacyApi = {
         apiClient.get<ApiPaginated<Response[]>>(
             API_ENDPOINTS.pharmacy.byPatient(patientId),
             {
-                params,
-                includeMeta: true,
+                params
             }
         ),
 
@@ -41,17 +43,24 @@ export const pharmacyApi = {
             API_ENDPOINTS.pharmacy.byEncounter(encounterId)
         ),
 
-    dispense: (id: number) =>
+    dispense: (id: number, idempotencyKey?: string) =>
         apiClient.patch<Response>(
-            API_ENDPOINTS.pharmacy.dispense(id)
+            API_ENDPOINTS.pharmacy.dispense(id),
+            {
+                idempotencyKey
+            }
         ),
 
     cancel: (
         id: number,
-        data: Cancel
+        data: Cancel,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.pharmacy.cancel(id),
-            data
+            data,
+            {
+                idempotencyKey
+            }
         ),
 };
