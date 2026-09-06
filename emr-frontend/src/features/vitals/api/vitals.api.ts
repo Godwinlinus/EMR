@@ -1,10 +1,7 @@
 import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
-
-import type {
-    CreateInput,
-    Response,
-} from "../types";
+import type { Response } from "../types";
+import type { CreateInput } from "../schemas/schema";
 import type { ApiPaginated } from "@/types/api";
 
 export const vitalsApi = {

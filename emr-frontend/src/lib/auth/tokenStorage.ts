@@ -1,34 +1,41 @@
-import type { AuthTokens } from "@/types/api";
+const REFRESH_TOKEN_KEY = "refresh_token";
 
-const ACCESS_TOKEN_KEY = "accessToken";
-const REFRESH_TOKEN_KEY = "refreshToken";
+// In-memory only — deliberately NOT persisted anywhere. A page reload
+// wipes it, which is correct: on reload, apiClient/authManager should
+// use the refresh token to get a fresh access token, not trust a stale
+// one that might have already expired or been revoked.
+let accessToken: string | null = null;
 
-export const tokenStorage = {
-    getAccessToken(): string | null {
-        return localStorage.getItem(ACCESS_TOKEN_KEY);
-    },
+function getAccessToken(): string | null {
+    // TODO: return in-memory JWT access token
+    return accessToken;
+}
 
-    getRefreshToken(): string | null {
-        return localStorage.getItem(REFRESH_TOKEN_KEY);
-    },
+function setAccessToken(token: string | null): void {
+    accessToken = token;
+}
 
-    setTokens(tokens: AuthTokens): void {
-        localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
+function getRefreshToken(): string | null {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
 
-        if (tokens.refresh_token) {
-            localStorage.setItem(
-                REFRESH_TOKEN_KEY,
-                tokens.refresh_token,
-            );
-        }
-    },
-
-    clear(): void {
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
+function setRefreshToken(token: string | null): void {
+    if (token) {
+        localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    } else {
         localStorage.removeItem(REFRESH_TOKEN_KEY);
-    },
+    }
+}
 
-    hasAccessToken(): boolean {
-        return Boolean(this.getAccessToken());
-    },
+function clear(): void {
+    accessToken = null;
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+export const tokenStore = {
+    getAccessToken,
+    setAccessToken,
+    getRefreshToken,
+    setRefreshToken,
+    clear,
 };

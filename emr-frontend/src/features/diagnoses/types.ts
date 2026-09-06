@@ -1,16 +1,4 @@
-export type DiagnosisType =
-    | "primary" 
-    | "secondary";
-
-export interface CreateInput {
-    patient_id: number;
-    encounter_id: number;
-    provider_id: number;
-    diagnosis_type: DiagnosisType;
-    code?: string;
-    description: string;
-    notes?: string;
-}
+import type { DiagnosisType } from "./schemas/schema";
 
 export interface Response {
     id: number;

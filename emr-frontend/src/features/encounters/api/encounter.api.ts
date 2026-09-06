@@ -2,18 +2,23 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    CreateInput,
-    UpdateInput,
     Response,
 } from "../types"
+import type {
+    CreateInput,
+    UpdateInput,
+} from "../schemas/schema"
 import type { ApiPaginated } from "@/types/api";
 
 export const encountersApi = {
-    create: (data: CreateInput) =>
+    create: (data: CreateInput, idempotencyKey?: string) =>
         apiClient.post<Response>(
             API_ENDPOINTS.encounters.encounters,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     get: (id: number) =>
         apiClient.get<Response>(
@@ -30,17 +35,20 @@ export const encountersApi = {
         apiClient.get<ApiPaginated<Response[]>>(
             API_ENDPOINTS.encounters.byPatient(patientId),
             { 
-                params,
-                includeMeta: true,
+                params
             }
     ),
 
     update: (
         id: number,
-        data: UpdateInput
+        data: UpdateInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch<Response>(
             API_ENDPOINTS.encounters.encounter(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 }

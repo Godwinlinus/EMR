@@ -8,26 +8,35 @@ import type {
     RefreshRequest,
     LogoutRequest
 
-} from "../types"
+} from "../schemas/schema"
 
 
 
-export const auhtApi = {
-    login: (data: LoginCredentials) =>
+export const authApi = {
+    login: (data: LoginCredentials, idempotencyKey?: string) =>
         apiClient.post<AuthTokens>(
             API_ENDPOINTS.auth.login,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
-    refresh: (data: RefreshRequest) =>
+    refresh: (data: RefreshRequest, idempotencyKey?: string) =>
         apiClient.post<AuthTokens>(
             API_ENDPOINTS.auth.refresh,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
-    logout: (data: LogoutRequest) =>
+    logout: (data: LogoutRequest, idempotencyKey?: string) =>
         apiClient.post(
             API_ENDPOINTS.auth.logout,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 }

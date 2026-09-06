@@ -6,20 +6,33 @@ export interface ApiErrorResponse {
 
 export class ApiError extends Error {
     readonly status: number;
-    readonly code?: string;
-    readonly details?: unknown;
+
+    /** Field name -> message, from the backend's validation `errors` object
+     *  (apperrors.Validation("validation failed", fields) on the Go side).
+     *  Use this to map errors back onto React Hook Form fields via
+     *  form.setError(field, { message }). */
+    readonly fields?: Record<string, string>;
+
+    /** Set by the API client after construction, from the X-Request-ID
+     *  response header — attach to any error report so a bug can be traced
+     *  to the matching backend log line. */
+    requestId?: string;
+
+    readonly cause?: unknown;
 
     constructor(
         message: string,
         status: number,
-        code?: string,
-        details?: unknown,
+        fields?: Record<string, string>,
+        cause?: unknown,
     ) {
         super(message);
         this.name = "ApiError";
         this.status = status;
-        this.code = code;
-        this.details = details;
+        this.fields = fields;
+        this.cause = cause;
+
+        Object.setPrototypeOf(this, ApiError.prototype);
     }
 
     get isUnauthorized(): boolean {
@@ -31,38 +44,26 @@ export class ApiError extends Error {
     }
 
     get isValidationError(): boolean {
-        return this.status === 400 || this.code === "VALIDATION_ERROR";
+        return this.status === 400;
     }
 
     static async fromResponse(response: Response): Promise<ApiError> {
-        let payload: unknown;
+        let message = `Request failed with status ${response.status}`;
+        let fields: Record<string, string> | undefined;
 
         try {
-            payload = await response.json();
+            const body: unknown = await response.json();
+            if (isRecord(body)) {
+                if (typeof body.message === "string") message = body.message;
+                if (isRecord(body.errors)) {
+                    fields = body.errors as Record<string, string>;
+                }
+            }
         } catch {
-            payload = undefined;
+            // Not JSON, or empty body — fall back to the generic message.
         }
 
-        const body = isRecord(payload) ? payload : {};
-
-        const message =
-            typeof body.message === "string"
-                ? body.message
-                : response.statusText || "Request failed";
-
-        const code =
-            typeof body.code === "string"
-                ? body.code
-                : undefined;
-
-        const details = body.details ?? body.data;
-
-        return new ApiError(
-            message,
-            response.status,
-            code,
-            details,
-        );
+        return new ApiError(message, response.status, fields);
     }
 }
 

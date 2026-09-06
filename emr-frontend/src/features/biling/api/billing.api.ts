@@ -1,22 +1,28 @@
 import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
+import type { ApiPaginated } from "@/types/api";
 
 import type {
-    CreateInvoiceInput,
-    CancelInvoiceInput,
-    CreatePaymentInput,
     PaymentResponse,
     InvoiceResponse,
     InvoiceItemResponse
 } from "../types"
-import type { ApiPaginated } from "@/types/api";
+import type {
+    CreateInvoiceInput,
+    CancelInvoiceInput,
+    CreatePaymentInput,
+} from "../schemas/schema"
+
 
 export const billingApi = {
     // invoices 
-    createInvoice: (data: CreateInvoiceInput) =>
+    createInvoice: (data: CreateInvoiceInput, idempotencyKey?: string) =>
     apiClient.post<InvoiceResponse>(
         API_ENDPOINTS.billing.invoices,
-        data
+        data,
+        {
+            idempotencyKey,
+        }
     ),
 
     getInvoice: (id: number) =>
@@ -34,8 +40,7 @@ export const billingApi = {
         apiClient.get<ApiPaginated<InvoiceResponse[]>>(
             API_ENDPOINTS.billing.invoicesByPatient(patientId),
             {
-                params,
-                includeMeta: true,
+                params
             }
     ),
 
@@ -46,19 +51,26 @@ export const billingApi = {
 
     cancelInvoice: (
         id: number,
-        data: CancelInvoiceInput
+        data: CancelInvoiceInput,
+        idempotencyKey?: string
     ) =>
         apiClient.patch(
             API_ENDPOINTS.billing.cancelInvoice(id),
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     // Payments
-    createPayment: (data: CreatePaymentInput) =>
+    createPayment: (data: CreatePaymentInput, idempotencyKey?: string) =>
         apiClient.post<PaymentResponse>(
             API_ENDPOINTS.billing.payments,
-            data
-    ),
+            data,
+            {
+                idempotencyKey,
+            }
+        ),
 
     listPaymentsByPatient: (
         patientId: number,
@@ -70,11 +82,6 @@ export const billingApi = {
         apiClient.get<PaymentResponse[]>(
             API_ENDPOINTS.billing.paymentsByPatient(patientId),
             {params}
-    ),
-
-    listPaymentByInvoice: (id: number) => 
-        apiClient.get<InvoiceResponse>(
-            API_ENDPOINTS.billing.paymentsByInvoice(id)
     ),
 
     listInvoicePayments: (invoiceId: number) =>

@@ -1,23 +1,4 @@
-
-export type MovementType =
-    | "receipt"
-    | "issue"
-    | "adjustment";
-
-export interface CreateItemInput {
-    name: string;
-    category?: string;
-    unit?: string;
-    reorder_level?: number;
-}
-
-
-export interface CreateMovementInput {
-    item_id: number;
-    type: MovementType;
-    quantity: number;
-    reason?: string;
-}
+import type { MovementType, ItemStatus } from "./schemas/schema";
 
 export interface ItemResponse {
     id: number;
@@ -40,5 +21,3 @@ export interface MovementResponse {
     performed_by: number;
     created_at: string;
 }
-
-export type ItemStatus = string;
