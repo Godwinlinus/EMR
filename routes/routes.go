@@ -85,6 +85,7 @@ type Handlers struct {
 func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSecret string) {
 	registerRoot(app)
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 }
 
@@ -92,6 +93,8 @@ func Register(app *fiber.App, db *sqlx.DB, h Handlers, hub *websocket.Hub, jwtSe
 >>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 =======
 >>>>>>> bd73942 (feat: enhance authentication and API error handling)
+=======
+>>>>>>> origin/main
 	registerHealth(app, db)
 
 	api := app.Group("/api/v1")
