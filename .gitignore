@@ -8,3 +8,4 @@ storage/
 .vscode/
 .idea/
 /postman
+node_modules/

@@ -22,13 +22,27 @@ import (
 	clinicalnotes "emr-backend/internal/clinical_notes"
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
+<<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/inventory"
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	"emr-backend/internal/inventory"
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
 	"emr-backend/internal/notifications"
 	"emr-backend/internal/patients"
 	"emr-backend/internal/pharmacy"
+<<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/reports"
+=======
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+	"emr-backend/internal/reports"
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	"emr-backend/internal/roles"
 	"emr-backend/internal/users"
 	"emr-backend/internal/vitals"
@@ -111,6 +125,13 @@ func main() {
 	allergiesHandler := allergies.NewHandler(allergiesSvc)
 
 	laboratoryRepo := laboratory.NewRepository(db)
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc, notificationsSvc)
 	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
 
@@ -123,7 +144,19 @@ func main() {
 	billingHandler := billing.NewHandler(billingSvc)
 
 	admissionsRepo := admissions.NewRepository(db)
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
 	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
+=======
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc)
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+=======
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+	admissionsSvc := admissions.NewService(admissionsRepo, auditSvc, notificationsSvc)
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 	admissionsHandler := admissions.NewHandler(admissionsSvc)
 
 	inventoryRepo := inventory.NewRepository(db)
@@ -133,6 +166,28 @@ func main() {
 	reportsRepo := reports.NewRepository(db)
 	reportsHandler := reports.NewHandler(reportsRepo)
 
+<<<<<<< HEAD
+=======
+	laboratorySvc := laboratory.NewService(laboratoryRepo, auditSvc)
+	laboratoryHandler := laboratory.NewHandler(laboratorySvc)
+
+<<<<<<< HEAD
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	pharmacyRepo := pharmacy.NewRepository(db)
+	pharmacySvc := pharmacy.NewService(pharmacyRepo, auditSvc)
+	pharmacyHandler := pharmacy.NewHandler(pharmacySvc)
+
+<<<<<<< HEAD
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+	billingRepo := billing.NewRepository(db)
+	billingSvc := billing.NewService(billingRepo, auditSvc)
+	billingHandler := billing.NewHandler(billingSvc)
+
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 	app := fiber.New(fiber.Config{
 		AppName:      cfg.AppName,
 		ErrorHandler: middleware.NewErrorHandler(log),
@@ -178,13 +233,36 @@ func main() {
 		MedicalHistory: medicalHistoryHandler,
 		Allergies:      allergiesHandler,
 		Laboratory:     laboratoryHandler,
+<<<<<<< HEAD
+<<<<<<< HEAD
 		Pharmacy:       pharmacyHandler,
 		Billing:        billingHandler,
+<<<<<<< HEAD
+<<<<<<< HEAD
 		Admissions:     admissionsHandler,
 		Inventory:      inventoryHandler,
 		Reports:        reportsHandler,
 		Notifications:  notificationsHandler,
 	}, hub, cfg.JWTSecret)
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+=======
+		Pharmacy:       pharmacyHandler,
+>>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
+=======
+>>>>>>> 2a6e37f (Worked on Patients and Billing Module)
+=======
+		Admissions:     admissionsHandler,
+		Inventory:      inventoryHandler,
+		Reports:        reportsHandler,
+>>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
+	}, cfg.JWTSecret)
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 
 	go func() {
 		log.Info().Str("addr", cfg.Addr()).Msg("starting server")

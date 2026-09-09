@@ -5,11 +5,25 @@ import (
 	"strconv"
 
 	"emr-backend/internal/audit"
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
 	"emr-backend/internal/notifications"
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	"emr-backend/internal/notifications"
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+	"emr-backend/internal/notifications"
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 	apperrors "emr-backend/pkg/errors"
 )
 
 type Service struct {
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
 	repo   *Repository
 	audit  *audit.Service
 	notify *notifications.Service
@@ -17,6 +31,32 @@ type Service struct {
 
 func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
 	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+=======
+	repo  *Repository
+	audit *audit.Service
+}
+
+func NewService(repo *Repository, auditSvc *audit.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc}
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+	repo   *Repository
+	audit  *audit.Service
+	notify *notifications.Service
+}
+
+func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+	repo   *Repository
+	audit  *audit.Service
+	notify *notifications.Service
+}
+
+func NewService(repo *Repository, auditSvc *audit.Service, notifySvc *notifications.Service) *Service {
+	return &Service{repo: repo, audit: auditSvc, notify: notifySvc}
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 }
 
 func (s *Service) CreateOrder(ctx context.Context, actorID uint64, in CreateOrderInput, ip string) (*Order, error) {
@@ -135,10 +175,25 @@ func (s *Service) CreateResult(ctx context.Context, actorID uint64, in CreateRes
 		NewData: ToResultResponse(created), IPAddress: ip,
 	})
 
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 	s.notify.Notify(ctx, order.ProviderID, "lab_result_ready", "Lab result ready",
 		order.TestName+" result recorded for a patient you ordered it for",
 		map[string]uint64{"lab_order_id": order.ID, "lab_result_id": created.ID, "patient_id": order.PatientID})
 
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 213ff5e (Worked on laboratory and some db migrations)
+=======
+>>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
+=======
+>>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 	return created, nil
 }
 
