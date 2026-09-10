@@ -3,45 +3,6 @@
 Go + Fiber + MySQL modular monolith for a LAN-first Electronic Medical
 Records system.
 
-**Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
-vitals, diagnoses, clinical notes, medical history, allergies),
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
-Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
-Inventory (items, stock movements), Reports (patients/appointments/revenue
-summaries), WebSockets (real-time push notifications).
-**Not implemented:** Deployment.
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-Appointments, Laboratory (orders, results).
-**Not implemented:** Pharmacy, Billing, Admissions, Inventory,
-Reports, WebSockets, Deployment.
->>>>>>> 213ff5e (Worked on laboratory and some db migrations)
-=======
-Appointments, Laboratory (orders, results), Pharmacy (prescriptions).
-**Not implemented:** Billing, Admissions, Inventory, Reports, WebSockets,
-Deployment.
->>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
-=======
-Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
-<<<<<<< HEAD
-Billing (invoices, payments).
-**Not implemented:** Admissions, Inventory, Reports, WebSockets, Deployment.
->>>>>>> 2a6e37f (Worked on Patients and Billing Module)
-=======
-Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
-Inventory (items, stock movements), Reports (patients/appointments/revenue
-summaries).
-**Not implemented:** WebSockets, Deployment.
->>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
-=======
->>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
-=======
->>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
-
 ## Stack
 
 - Go 1.26, Fiber v2, MySQL 8
@@ -306,10 +267,6 @@ Recording a result (`POST /lab-results`) marks its order `completed` in the
 same transaction — an order only reaches `completed` this way, never through
 `PATCH /lab-orders/:id/status`, so a completed order always has a result.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
 ### Pharmacy — `pharmacy.prescriptions.view` / `.create` / `.dispense` / `.cancel`
 
 ```
@@ -327,10 +284,6 @@ A prescription starts `pending` and moves to exactly one final state,
 `dispensed` or `cancelled` — both write endpoints only affect a `pending`
 row, so a dispensed prescription can't later be cancelled or re-dispensed.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 2a6e37f (Worked on Patients and Billing Module)
 ### Billing — `billing.invoice.view` / `.create` / `.cancel`, `billing.payment.view` / `.create`
 
 ```
@@ -356,10 +309,6 @@ remaining balance (`total_amount - amount_paid`), and moves the invoice to
 `partially_paid` or `paid` accordingly — the same transactional pattern as
 lab order completion.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 ### Admissions — `admissions.view` / `.create` / `.update` / `.discharge`
 
 ```
@@ -417,13 +366,6 @@ own, `from`/`to` are both required and `to` is inclusive of that whole day.
 `revenue-summary` returns `total_invoiced`, `total_collected`,
 `outstanding`, and `collected_by_method`.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
-=======
->>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
 ### WebSockets / Notifications
 
 ```
@@ -456,38 +398,14 @@ Three events currently fire, each from the module whose action causes it:
 - `prescription_pending` — creating a prescription notifies every active user holding the `PHARMACIST` role.
 - `admission_alert` — admitting a patient notifies every active user holding the `NURSE` role.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 213ff5e (Worked on laboratory and some db migrations)
-=======
->>>>>>> 133489e (Worked on Pharmacy Module and db migrations)
-=======
->>>>>>> 2a6e37f (Worked on Patients and Billing Module)
-=======
->>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
-=======
->>>>>>> 7fca862 (Worked on a fix for some bugs, Added Websockets and Notificatins)
-=======
->>>>>>> 642d841 (Worked on a fix for some bugs, Added Websockets and Notifications)
----
-
 ## Conventions
 
 - Migrations: `database/migrations/NNNNNN_name.{up,down}.sql`. Never edit an applied one — add a new migration.
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
+
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
-=======
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`).
->>>>>>> 213ff5e (Worked on laboratory and some db migrations)
-=======
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`).
->>>>>>> 2a6e37f (Worked on Patients and Billing Module)
-=======
 - Multi-table writes go through a DB transaction (`internal/patients/repository.go:Create`, `internal/appointments/repository.go:Create`, `internal/laboratory/repository.go:CreateResult`, `internal/billing/repository.go:Create`/`CreatePayment`, `internal/admissions/repository.go:Create`/`Transfer`/`Discharge`, `internal/inventory/repository.go:CreateMovement`).
->>>>>>> c62132c (Worked on Reports, Admissions and Inventory Module)
 - Only `internal/audit` writes to `audit_logs`. It's insert-only.
 - `pkg/jwtauth` is separate from `internal/auth` to avoid an import cycle (`internal/auth` -> `internal/users` -> `middleware` -> `internal/auth`). Keep `AccessClaims`/`ParseAccessToken` there.
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.
