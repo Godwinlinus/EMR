@@ -54,10 +54,8 @@ func (s *Service) ListItems(ctx context.Context, filter ListItemsFilter, limit, 
 	return s.repo.ListItems(ctx, filter, limit, offset)
 }
 
-// CreateMovement converts the client's type + positive-magnitude quantity
-// into the signed delta actually applied to quantity_on_hand: receipts
-// increase, issues decrease, adjustments carry their own sign through
-// unchanged (a correction can go either way).
+// CreateMovement converts type + positive quantity into the signed delta
+// applied to quantity_on_hand: receipts add, issues subtract.
 func (s *Service) CreateMovement(ctx context.Context, actorID uint64, in CreateMovementInput, ip string) (*Movement, error) {
 	movementType := MovementType(in.Type)
 

@@ -4,10 +4,7 @@ CREATE TABLE inventory_items (
     category VARCHAR(100) NULL,
     unit VARCHAR(50) NULL,
     reorder_level SMALLINT UNSIGNED NULL,
-    -- Never written directly by a client request: only ever changed by
-    -- applying a stock_movements delta inside a locked transaction (see
-    -- internal/inventory/repository.go:CreateMovement), same reasoning as
-    -- invoices.total_amount being computed rather than trusted.
+    -- Never written directly — only changed by applying a stock movement.
     quantity_on_hand INT NOT NULL DEFAULT 0,
     status ENUM('active', 'discontinued') NOT NULL DEFAULT 'active',
     created_by BIGINT UNSIGNED NOT NULL,

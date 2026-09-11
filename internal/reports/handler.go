@@ -59,10 +59,8 @@ func (h *Handler) RevenueSummary(c *fiber.Ctx) error {
 	return response.OK(c, "Revenue summary retrieved successfully", summary)
 }
 
-// parseDateRange reads required ?from=&to= (YYYY-MM-DD) query params. The
-// "to" date is inclusive of that whole day, so the underlying query uses it
-// as an exclusive upper bound one day later — same day-boundary convention
-// as appointments.ListByProvider.
+// parseDateRange reads required ?from=&to= (YYYY-MM-DD). "to" is inclusive
+// of that whole day, so the query uses it as an exclusive bound one day later.
 func parseDateRange(c *fiber.Ctx) (time.Time, time.Time, error) {
 	fromParam := c.Query("from")
 	toParam := c.Query("to")

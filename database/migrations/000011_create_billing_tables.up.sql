@@ -3,9 +3,7 @@ CREATE TABLE invoices (
     patient_id BIGINT UNSIGNED NOT NULL,
     encounter_id BIGINT UNSIGNED NULL,
     status ENUM('unpaid', 'partially_paid', 'paid', 'cancelled') NOT NULL DEFAULT 'unpaid',
-    -- Both are server-computed, never taken directly from client input:
-    -- total_amount from the sum of invoice_items, amount_paid from the sum
-    -- of payments against this invoice (see internal/billing/repository.go).
+    -- Both server-computed from invoice_items/payments, never client input.
     total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
     amount_paid DECIMAL(12,2) NOT NULL DEFAULT 0,
     notes TEXT NULL,
