@@ -3,6 +3,15 @@
 Go + Fiber + MySQL modular monolith for a LAN-first Electronic Medical
 Records system.
 
+**Implemented:** Foundation, Auth/RBAC, Patients, Clinical (encounters,
+vitals, diagnoses, clinical notes, medical history, allergies),
+Appointments, Laboratory (orders, results), Pharmacy (prescriptions),
+Billing (invoices, payments), Admissions (beds, admit/transfer/discharge),
+Inventory (items, stock movements), Reports (patients/appointments/revenue
+summaries), WebSockets (real-time push notifications), Idempotency
+(`Idempotency-Key` header, all write routes).
+**Not implemented:** Deployment.
+
 ## Stack
 
 - Go 1.26, Fiber v2, MySQL 8
