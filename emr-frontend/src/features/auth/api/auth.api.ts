@@ -7,10 +7,7 @@ import type {
     LoginCredentials,
     RefreshRequest,
     LogoutRequest
-
 } from "../schemas/schema"
-
-
 
 export const authApi = {
     login: (data: LoginCredentials, idempotencyKey?: string) =>

@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 // useMutationWithIdempotency.ts
->>>>>>> 86f2b88 (reconfigure the client, tsupport the backend support for token and refresh token storage, implemeted idemppotency keys but mutations: retry are not set up till the backedn supports this feature, useMutation has being used to wrap all mutaitons. unit test have be ran and came out sucess: all public methos tested, retry and error ahndling tested as well)
 import type { ApiError } from "@/lib/api";
 import { useMutation, type UseMutationOptions, type UseMutationResult } from "@tanstack/react-query";
 import { useRef } from "react";
