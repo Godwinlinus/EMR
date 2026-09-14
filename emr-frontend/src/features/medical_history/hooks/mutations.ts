@@ -1,5 +1,4 @@
 import {
-    useMutation,
     useQueryClient,
 } from "@tanstack/react-query";
 import { medicalHistoryApi } from "../api/medicalHistory.api";

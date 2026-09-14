@@ -26,8 +26,7 @@ export const vitalsApi = {
         apiClient.get<ApiPaginated<Response[]>>(
             API_ENDPOINTS.vitals.byPatient(patientId),
             {
-                params,
-                includeMeta: true,
+                params
             }
         ),
 };
