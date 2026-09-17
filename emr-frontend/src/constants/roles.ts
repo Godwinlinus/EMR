@@ -1,8 +1,14 @@
 export const ROLES = {
-    ADMIN: "admin",
-    DOCTOR: "doctor",
-    NURSE: "nurse",
-    PHARMACIST: "pharmacists",
-    LAB_SCIENTIST: "lab_scientist",
-    RECEPTIONIST: "receptionist",
+    SUPER_ADMIN: "SUPER_ADMIN",
+    ADMIN: "ADMIN",
+    DOCTOR: "DOCTOR",
+    NURSE: "NURSE",
+    RECEPTIONIST: "RECEPTIONIST",
+    LAB_TECHNICIAN: "LAB_TECHNICIAN",
+    PHARMACIST: "PHARMACIST",
+    CASHIER: "CASHIER",
+    ACCOUNTANT: "ACCOUNTANT",
+    INVENTORY_MANAGER: "INVENTORY_MANAGER",
 } as const;
+
+export type Role = (typeof ROLES)[keyof typeof ROLES];

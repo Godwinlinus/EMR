@@ -16,7 +16,7 @@
 
 
 interface AccessTokenClaims  {
-    user_id: string;
+    user_id: number;
     username: string;
     roles: string[];
     permissions: string[];
