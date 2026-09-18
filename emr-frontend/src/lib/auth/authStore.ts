@@ -5,8 +5,8 @@ import { crossTabAuthSync } from "./crossTabAuthSync";
 import { authApi } from "@/features/auth/api/auth.api";
 import { decodeAccessToken } from "./jwt";
 
-interface AuthUser {
-    id: string;
+export interface AuthUser {
+    id: number;
     username: string;
     roles: string[],
     permissions: string[],

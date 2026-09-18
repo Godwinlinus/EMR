@@ -1,14 +1,79 @@
-function App() {
-  
-  return (
-    <>
-      <section>
-        <div>
-          <h1>EMR</h1>
-        </div>
-      </section>
-    </>
-  )
-}
+import { Navigate, createBrowserRouter, RouterProvider } from "react-router-dom";
 
-export default App
+import { PERMISSIONS } from "@/constants/permissions";
+
+import { RequireAuth } from "@/components/routes/RequireAuth";
+import { RequirePermission } from "@/components/routes/RequirePermission";
+
+import AppLayout from "@/layouts/AppLayout";
+import AuthLayout from "@/layouts/AuthLayout";
+
+import LoginPage from "@/pages/LoginPage";
+import DashboardPage from "@/pages/DashboardPage";
+import UnauthorizedPage from "@/pages/UnauthorizedPage";
+import NotFoundPage from "@/pages/NotFoundPage";
+
+// Domain pages — uncomment as each one actually gets built:
+// import PatientsListPage from "@/features/patients/pages/PatientsListPage";
+// import BillingPage from "@/features/billing/pages/BillingPage";
+// import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
+
+const router = createBrowserRouter([
+    // --- Public routes ---
+    {
+        element: <AuthLayout />,
+        children: [{ path: "/login", element: <LoginPage /> }],
+    },
+
+    // --- Authenticated routes ---
+    {
+        element: <RequireAuth />,
+        children: [
+            {
+                element: <AppLayout />,
+                children: [
+                    // Any authenticated user, no specific permission needed
+                    { index: true, element: <Navigate to="/dashboard" replace /> },
+                    { path: "/dashboard", element: <DashboardPage /> },
+                    { path: "/unauthorized", element: <UnauthorizedPage /> },
+
+                    // Permission-gated: patients
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_VIEW]} />,
+                        children: [
+                            // { path: "/patients", element: <PatientsListPage /> },
+                        ],
+                    },
+
+                    // Permission-gated: admissions
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.ADMISSIONS_VIEW]} />,
+                        children: [
+                            // { path: "/admissions", element: <AdmissionsListPage /> },
+                        ],
+                    },
+
+                    // Permission-gated: billing — ANY of either view permission
+                    {
+                        element: (
+                            <RequirePermission
+                                permissions={[PERMISSIONS.BILLING_INVOICE_VIEW, PERMISSIONS.BILLING_PAYMENT_VIEW]}
+                                mode="any"
+                            />
+                        ),
+                        children: [
+                            // { path: "/billing", element: <BillingPage /> },
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+
+    // --- Fallback ---
+    { path: "*", element: <NotFoundPage /> },
+]);
+
+export default function App() {
+    return <RouterProvider router={router} />;
+}
