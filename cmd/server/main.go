@@ -162,9 +162,10 @@ func main() {
 		HSTSMaxAge: 31536000,
 	}))
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: cfg.CORSOrigins,
-		AllowHeaders: "Origin, Content-Type, Accept, Authorization, Idempotency-Key",
-		AllowMethods: "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+		AllowOrigins:  cfg.CORSOrigins,
+		AllowHeaders:  "Origin, Content-Type, Accept, Authorization, Idempotency-Key, X-Request-ID",
+		AllowMethods:  "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+		ExposeHeaders: "X-Request-ID, Idempotent-Replay",
 	}))
 	app.Use(idempotency.Middleware(idempotencySvc, cfg.JWTSecret))
 
