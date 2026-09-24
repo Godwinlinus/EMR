@@ -21,6 +21,7 @@ import (
 	clinicalnotes "emr-backend/internal/clinical_notes"
 	"emr-backend/internal/diagnoses"
 	"emr-backend/internal/encounters"
+	"emr-backend/internal/idempotency"
 	"emr-backend/internal/inventory"
 	"emr-backend/internal/laboratory"
 	medicalhistory "emr-backend/internal/medical_history"
@@ -60,6 +61,7 @@ func main() {
 	log.Info().Msg("database migrations up to date")
 
 	auditSvc := audit.NewService(db, log)
+	idempotencySvc := idempotency.NewService(db, log)
 
 	hub := websocket.NewHub(log)
 	notificationsRepo := notifications.NewRepository(db)
@@ -142,10 +144,12 @@ func main() {
 	app.Use(middleware.Recovery(log))
 	app.Use(middleware.Logger(log))
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: cfg.CORSOrigins,
-		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
-		AllowMethods: "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+		AllowOrigins:  cfg.CORSOrigins,
+		AllowHeaders:  "Origin, Content-Type, Accept, Authorization, Idempotency-Key, X-Request-ID",
+		AllowMethods:  "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+		ExposeHeaders: "X-Request-ID, Idempotent-Replay",
 	}))
+	app.Use(idempotency.Middleware(idempotencySvc, cfg.JWTSecret))
 
 	routes.Register(app, db, routes.Handlers{
 		Auth:           authHandler,

@@ -1,10 +1,5 @@
-// Package websocket implements the real-time delivery side of the EMR's
-// notification system: a registry of live client connections keyed by user
-// id, so a backend event (a lab result, a new prescription, an admission)
-// can be pushed to whichever browser tabs/devices that user currently has
-// open. It has no internal/* dependencies, same reasoning as pkg/jwtauth:
-// internal/notifications depends on this package to push, so this package
-// must not depend back on internal/notifications.
+// Package websocket is a registry of live client connections keyed by user
+// id, so a backend event can be pushed to that user's open browser tabs.
 package websocket
 
 import (
@@ -46,11 +41,8 @@ func (h *Hub) Unregister(userID uint64, conn *ws.Conn) {
 	}
 }
 
-// SendToUser pushes v as JSON to every connection currently open for
-// userID. Best-effort: a dead connection is dropped from the registry and
-// otherwise ignored — losing a live push is fine because the notification
-// is already durable in the database by the time this is called (see
-// internal/notifications.Service.Notify, which persists first).
+// SendToUser pushes v as JSON to every open connection for userID.
+// Best-effort: a dead connection is dropped and otherwise ignored.
 func (h *Hub) SendToUser(userID uint64, v interface{}) {
 	h.mu.RLock()
 	conns := make([]*ws.Conn, 0, len(h.conns[userID]))

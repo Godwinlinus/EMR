@@ -18,9 +18,8 @@ func NewRepository(db *sqlx.DB) *Repository {
 	return &Repository{db: db}
 }
 
-// Create inserts the invoice and its line items in one transaction, with
-// total_amount computed server-side from the items rather than trusted from
-// the client — same reasoning as vitals' server-computed BMI.
+// Create inserts the invoice and items in one transaction; total_amount is
+// computed server-side from the items, never trusted from the client.
 func (r *Repository) Create(ctx context.Context, inv *Invoice, items []InvoiceItem) (*Invoice, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
@@ -116,10 +115,8 @@ func (r *Repository) Cancel(ctx context.Context, id uint64, reason string) error
 	return nil
 }
 
-// CreatePayment locks the invoice row for the duration of the write, so two
-// concurrent payments against the same invoice can't both push amount_paid
-// past total_amount — same row-locking approach as
-// internal/laboratory/repository.go:CreateResult.
+// CreatePayment locks the invoice row so two concurrent payments can't both
+// push amount_paid past total_amount.
 func (r *Repository) CreatePayment(ctx context.Context, p *Payment) (*Payment, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {

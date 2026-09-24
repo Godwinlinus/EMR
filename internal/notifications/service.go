@@ -24,15 +24,8 @@ type wsEnvelope struct {
 	Notification Response `json:"notification"`
 }
 
-// Notify persists a notification for userID and pushes it live if they're
-// currently connected. Persistence always happens first — the live push is
-// best-effort on top of it, so a notification is never lost just because
-// its recipient was offline; they'll see it in GET /notifications later.
-//
-// A failure here is logged but never returned to the caller — mirrors
-// audit.Service.Log: losing a notification must not fail the business
-// operation that triggered it (e.g. a lab result was still recorded
-// correctly even if notifying the ordering doctor fails).
+// Notify persists first, then pushes live if userID is connected.
+// Failure is logged, not returned — mirrors audit.Service.Log.
 func (s *Service) Notify(ctx context.Context, userID uint64, typ, title, message string, data interface{}) {
 	var raw []byte
 	if data != nil {

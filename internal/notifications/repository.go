@@ -46,10 +46,7 @@ func (r *Repository) FindByID(ctx context.Context, id uint64) (*Notification, er
 	return &n, nil
 }
 
-// UserIDsByRole resolves the currently active users holding roleName — lets
-// a caller (e.g. pharmacy on a new prescription) fan a notification out to
-// every holder of a role without needing to know anything about roles or
-// users itself.
+// UserIDsByRole resolves the active users currently holding roleName.
 func (r *Repository) UserIDsByRole(ctx context.Context, roleName string) ([]uint64, error) {
 	var ids []uint64
 	err := r.db.SelectContext(ctx, &ids, `

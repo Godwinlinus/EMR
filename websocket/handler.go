@@ -12,11 +12,8 @@ import (
 
 const localsUserID = "ws_user_id"
 
-// authenticate mirrors middleware.RequireAuth, but a browser's native
-// WebSocket API cannot set an Authorization header on the upgrade request,
-// so the access token travels as a query parameter instead: /ws?token=...
-// (an Authorization header is still honored too, for non-browser clients
-// that can set one, e.g. Postman's WebSocket request type).
+// authenticate reads the token from ?token= since a browser's WebSocket API
+// can't set an Authorization header (one is still honored if sent, though).
 func authenticate(jwtSecret string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		if !ws.IsWebSocketUpgrade(c) {
@@ -43,10 +40,8 @@ func authenticate(jwtSecret string) fiber.Handler {
 	}
 }
 
-// connectionHandler upgrades the request and registers the connection in
-// hub for the lifetime of the socket. This channel is push-only from the
-// server's side — any message the client sends is read only to detect
-// disconnects, never routed anywhere.
+// connectionHandler registers the connection in hub for the socket's
+// lifetime. Inbound messages are only read to detect disconnects.
 func connectionHandler(hub *Hub) fiber.Handler {
 	return ws.New(func(c *ws.Conn) {
 		userID, _ := c.Locals(localsUserID).(uint64)

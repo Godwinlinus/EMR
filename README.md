@@ -81,6 +81,22 @@ Authorization: Bearer <access_token>
 Status codes: `400` validation, `401` unauthenticated, `403` unauthorized,
 `404` not found, `409` conflict, `500` internal.
 
+**Idempotency** — any `POST`/`PUT`/`PATCH` (every route, no per-module opt-in
+needed) accepts an optional request header:
+```
+Idempotency-Key: <client-generated string, max 255 chars>
+```
+Send the same key on a retry (timeout, dropped connection, unsure whether
+the first attempt landed) and the exact original response is replayed
+instead of the operation running again — safe against double-booking,
+double-charging, double-registering. Responses carry `Idempotent-Replay:
+true` when replayed. Reusing a key with a *different* request body is
+rejected with `409`. Two concurrent requests racing on the same key: the
+loser gets `409` (retry it) rather than also executing. Keys are scoped
+per caller (so two different users can't collide on the same key value)
+and expire after 24h, after which the key is free to reuse. Omit the
+header entirely for normal (non-idempotent) behavior — nothing changes.
+
 ### Health (no auth)
 
 ```
@@ -420,3 +436,4 @@ Three events currently fire, each from the module whose action causes it:
 - Clinical/financial records are archived (`status` + `archived_at/by/reason`), never hard-deleted.
 - `websocket` (the connection registry/Hub) has no `internal/*` dependencies, same reasoning as `pkg/jwtauth`: `internal/notifications` depends on it to push, so it must not depend back. A module that wants to notify a user takes `*notifications.Service` as a constructor dependency (see `internal/laboratory`, `internal/pharmacy`, `internal/admissions`) and calls `Notify`/`NotifyRole` after its own write succeeds — never inside the same DB transaction, and never returning an error, so a notification failure can't fail the write that triggered it.
 - Route registration: attach auth per-route or via `router.Group("/prefix", auth)`, never `router.Group("", auth)` — an empty-prefix group matches every path on the shared router, silently leaking that middleware onto every route registered after it.
+- `internal/idempotency.Middleware` is wired once, globally, in `cmd/server` (`app.Use(...)`, before `routes.Register`) rather than per-module — it's opt-in per request via the `Idempotency-Key` header, so no route needs to know about it. It independently re-parses the bearer token (`pkg/jwtauth`) rather than reading `middleware.CurrentUserID`, because it runs before any per-route `RequireAuth` has set that local.

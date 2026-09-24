@@ -6,10 +6,8 @@ import (
 	"emr-backend/middleware"
 )
 
-// RegisterRoutes wires the notification-history REST endpoints. Unlike
-// every other module, these carry no dedicated permission — they are
-// always scoped to the caller's own notifications (see Handler.List), so
-// authentication alone is the right gate.
+// RegisterRoutes: unlike other modules, no dedicated permission — always
+// scoped to the caller's own notifications, so auth alone is the gate.
 func RegisterRoutes(router fiber.Router, h *Handler, jwtSecret string) {
 	auth := middleware.RequireAuth(jwtSecret)
 

@@ -15,9 +15,7 @@ CREATE TABLE admissions (
     bed_id BIGINT UNSIGNED NOT NULL,
     provider_id BIGINT UNSIGNED NOT NULL,
     admission_reason VARCHAR(500) NULL,
-    -- Transfers move bed_id but stay 'admitted' — only discharge is a
-    -- terminal transition, same reasoning as appointments' reschedule not
-    -- being a status change.
+    -- Transfers move bed_id but stay 'admitted' — only discharge is terminal.
     status ENUM('admitted', 'discharged') NOT NULL DEFAULT 'admitted',
     admitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     discharged_at DATETIME NULL,

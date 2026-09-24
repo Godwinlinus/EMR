@@ -72,10 +72,8 @@ func (r *Repository) ListOrdersByEncounter(ctx context.Context, encounterID uint
 	return list, nil
 }
 
-// SetStatus moves an order between the non-final states (ordered,
-// sample_collected, in_progress) or into cancelled. Reaching completed
-// happens only as a side effect of CreateResult, never through this method,
-// so a result always exists for every completed order.
+// SetStatus moves between non-final states or into cancelled — completed
+// is only reached via CreateResult, so every completed order has a result.
 func (r *Repository) SetStatus(ctx context.Context, id uint64, status OrderStatus, reason *string) error {
 	var res sql.Result
 	var err error
@@ -99,8 +97,7 @@ func (r *Repository) SetStatus(ctx context.Context, id uint64, status OrderStatu
 }
 
 // CreateResult inserts the result and marks its order completed in one
-// transaction — the order is locked first so a concurrent cancellation
-// can't land between the two writes.
+// locked transaction, so a concurrent cancellation can't land between them.
 func (r *Repository) CreateResult(ctx context.Context, res *Result) (*Result, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {

@@ -79,10 +79,8 @@ func (r *Repository) ListItems(ctx context.Context, filter ListItemsFilter, limi
 	return list, total, nil
 }
 
-// CreateMovement locks the item row for the duration of the write, so two
-// concurrent movements against the same item can't both push
-// quantity_on_hand negative — same row-locking approach as
-// internal/billing/repository.go:CreatePayment.
+// CreateMovement locks the item row so two concurrent movements can't both
+// push quantity_on_hand negative.
 func (r *Repository) CreateMovement(ctx context.Context, m *Movement) (*Movement, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {

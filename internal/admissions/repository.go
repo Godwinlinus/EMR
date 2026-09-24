@@ -62,9 +62,7 @@ func (r *Repository) ListBeds(ctx context.Context, status *BedStatus) ([]Bed, er
 }
 
 // Create admits the patient inside a transaction: the bed's availability
-// check and the insert happen under the same row lock, so two receptionists
-// admitting different patients to the same bed concurrently can't both
-// succeed — same FOR UPDATE approach as appointments' conflict check.
+// check and the insert share a row lock, so two admits can't claim one bed.
 func (r *Repository) Create(ctx context.Context, a *Admission) (*Admission, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
@@ -136,9 +134,8 @@ func (r *Repository) ListByPatient(ctx context.Context, patientID uint64, limit,
 	return list, total, nil
 }
 
-// ListByStatus powers the ward census view — every admission currently in
-// the given status, unpaginated, same shape as appointments' per-day
-// provider schedule.
+// ListByStatus powers the ward census view: every admission in the given
+// status, unpaginated.
 func (r *Repository) ListByStatus(ctx context.Context, status AdmissionStatus) ([]Admission, error) {
 	var list []Admission
 	err := r.db.SelectContext(ctx, &list,
@@ -149,10 +146,8 @@ func (r *Repository) ListByStatus(ctx context.Context, status AdmissionStatus) (
 	return list, nil
 }
 
-// Transfer moves an admitted patient to a different bed inside a
-// transaction. Both beds are locked in ascending-id order (regardless of
-// which is "old" and which is "new") so two concurrent transfers can never
-// deadlock against each other.
+// Transfer locks both beds in ascending-id order (old and new) so two
+// concurrent transfers can never deadlock against each other.
 func (r *Repository) Transfer(ctx context.Context, id, newBedID uint64) (*Admission, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
