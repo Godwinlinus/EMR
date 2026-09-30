@@ -9,24 +9,34 @@ import type {
     LogoutRequest
 } from "../schemas/schema"
 
+interface AuthTokensEnvelope {
+    success: true;
+    message: string;
+    data: AuthTokens;
+}
+
 export const authApi = {
-    login: (data: LoginCredentials, idempotencyKey?: string) =>
-        apiClient.post<AuthTokens>(
+    login: async (data: LoginCredentials, idempotencyKey?: string) => {
+        const response = await apiClient.post<AuthTokensEnvelope> (
             API_ENDPOINTS.auth.login,
             data,
             {
                 idempotencyKey,
-            }
-        ),
+            },
+        );
+        return response.data;
+    },
 
-    refresh: (data: RefreshRequest, idempotencyKey?: string) =>
-        apiClient.post<AuthTokens>(
+    refresh: async (data: RefreshRequest, idempotencyKey?: string) => {
+        const response = await apiClient.post<AuthTokensEnvelope>(
             API_ENDPOINTS.auth.refresh,
             data,
             {
                 idempotencyKey,
             }
-        ),
+        );
+        return response.data;
+    },
 
     logout: (data: LogoutRequest, idempotencyKey?: string) =>
         apiClient.post(
