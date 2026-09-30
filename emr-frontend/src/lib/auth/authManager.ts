@@ -1,9 +1,16 @@
 import { tokenStore } from "./tokenStorage";
 import { API_CONFIG } from "../api/config";
 
-interface RefreshResponse {
+interface AuthTokens {
     access_token: string;
     refresh_token: string;
+    expires_in: number;
+}
+
+interface AuthTokensEnvelope {
+    success: true;
+    message: string;
+    data: AuthTokens;
 }
 
 //  Attempts to refresh the access token using the stored (session-based)
@@ -30,8 +37,8 @@ async function refresh(): Promise<boolean> {
     try {
         const response = await fetch(`${API_CONFIG.baseUrl}/auth/refresh`, {
             method: "POST",
-            headers: {"content-type": "application/json"},
-            body: JSON.stringify({ refreshToken })
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ refresh_token: refreshToken }),
         });
 
         if (!response.ok) {
@@ -43,7 +50,8 @@ async function refresh(): Promise<boolean> {
             return false;
         }
 
-        const data = (await response.json()) as RefreshResponse;
+        const envelope = (await response.json()) as AuthTokensEnvelope;
+        const data = envelope.data;
 
         // Backend rotates on every call — BOTH must be stored, or the
         // next refresh attempt uses an already-revoked refresh token.

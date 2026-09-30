@@ -6,7 +6,7 @@
 // still happens server-side via RequirePermission/RequireAuth, exactly
 // as the backend's own comment states. Treat anything read here as
 // advisory, never as a security boundary.
-// FIELD NAMES ARE ASSUMED, NOT CONFIRMED — based on the Go field names
+// FIELD NAMES — based on the Go field names
 // (UserID, Username, Roles, Permissions) passed into
 // jwtauth.GenerateAccessToken, guessing snake_case JSON tags. The actual
 // struct tags live in the jwtauth package, which hasn't been reviewed.
