@@ -34,14 +34,14 @@ const router = createBrowserRouter([
                 children: [
                     // Any authenticated user, no specific permission needed
                     { index: true, element: <Navigate to="/dashboard" replace /> },
-                    { path: "/dashboard", element: <DashboardPage /> },
-                    { path: "/unauthorized", element: <UnauthorizedPage /> },
+                    { path: "/dashboard", element: <DashboardPage />, handle: { title: "Dashboard" }  },
+                    { path: "/unauthorized", element: <UnauthorizedPage />, handle: { title: "Unauthorized" } },
 
                     // Permission-gated: patients
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_VIEW]} />,
                         children: [
-                            // { path: "/patients", element: <PatientsListPage /> },
+                            // { path: "/patients", element: <PatientsListPage />, handle: { title: "Patients" } },
                         ],
                     },
 
@@ -49,7 +49,7 @@ const router = createBrowserRouter([
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.ADMISSIONS_VIEW]} />,
                         children: [
-                            // { path: "/admissions", element: <AdmissionsListPage /> },
+                            // { path: "/admissions", element: <AdmissionsListPage />, handle: { title: "Admissions" } },
                         ],
                     },
 
@@ -62,7 +62,7 @@ const router = createBrowserRouter([
                             />
                         ),
                         children: [
-                            // { path: "/billing", element: <BillingPage /> },
+                            // { path: "/billing", element: <BillingPage />, handle: { title: "Billing" } },
                         ],
                     },
                 ],

@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../api/auth.api"; 
-import type { LoginCredentials, RefreshRequest, LogoutRequest } from "../schemas/schema";
+import type { LoginCredentials, RefreshRequest } from "../schemas/schema";
 import { useMutationWithIdempotency } from "@/hooks/useMutationWithIdempotency";
 import { tokenStore } from "../../../lib/auth/tokenStorage";
 import { useAuthStore } from "../../../lib/auth/authStore";
@@ -34,10 +34,14 @@ export function useLogout() {
     const queryClient = useQueryClient();
 
     return useMutationWithIdempotency({
-        mutationFn: (data: LogoutRequest, idempotencyKey?: string) =>
-            authApi.logout(data, idempotencyKey),
+        mutationFn: (_: void, idempotencyKey?: string) => {
+            const refreshToken = tokenStore.getRefreshToken();
+            if (!refreshToken) {
+                return Promise.resolve(); // nothing to revoke, treat as already logged out
+            }
+            return authApi.logout({ refresh_token: refreshToken }, idempotencyKey);
+        },
         onSuccess: () => {
-            // Clear any cached data from the previous session before the
             useAuthStore.getState().clearSession();
             queryClient.clear();
         },

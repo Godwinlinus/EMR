@@ -48,8 +48,9 @@ export default function NotFoundPage() {
                 {/* Actions */}
                 <div className="mt-6 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row">
                     <Button
+                        variant="default"
                         onClick={() => navigate("/dashboard")}
-                        className="h-11 w-full rounded-lg bg-brand-teal px-6 font-light text-white hover:bg-brand-teal/90 sm:w-auto"
+                        className="h-11 w-full rounded-lg px-6 font-light sm:w-auto"
                     >
                         Go to dashboard
                         <ArrowUpRight className="ml-2 h-4 w-4" />
