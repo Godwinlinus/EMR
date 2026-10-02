@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth/authStore";
-
+import { AppLayoutSkeleton } from "@/components/skeletons/AppLayoutSkeleton";
 
 /**
  * Wrap protected routes with this. On a hard refresh, the in-memory
@@ -16,7 +16,7 @@ export function RequireAuth() {
     const location = useLocation();
 
     if (isInitializing) {
-        return null; // don't render anything until auth state is determined
+         return <AppLayoutSkeleton />;
     }
 
     if (!isAuthenticated) {

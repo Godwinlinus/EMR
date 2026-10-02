@@ -6,8 +6,6 @@ import { useAuthStore } from "@/lib/auth/authStore";
 
 import { PERMISSIONS } from "../constants/permissions";
 
-import { AppLayoutSkeleton } from "@/components/skeletons/AppLayoutSkeleton";
-
 import {
     LayoutDashboard,
     UsersRound,
@@ -67,17 +65,10 @@ export default function AppLayout() {
     // fetching the user name 
     const user = useAuthStore((state) => state.user);
 
-    // fetching the isInitializing state to determine if the auth state is still being determined
-    const isInitializing = useAuthStore((state) => state.isInitializing);
-
     const matches = useMatches();
     const currentTitle = matches
         .filter((m) => m.handle && typeof m.handle === "object" && "title" in m.handle)
         .at(-1)?.handle as { title: string } | undefined;
-
-    if (isInitializing) {
-        return <AppLayoutSkeleton />;
-    }
 
     return (
         <SidebarProvider>
