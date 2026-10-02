@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { useAuthStore } from "@/lib/auth/authStore";
+
+import { PairedRevolution } from "@/components/ui/paired-revolution";
 
 type LoginLocationState = {
     from?: {
@@ -22,6 +25,9 @@ export default function LoginPage() {
     const loginMutation = useLogin();
 
     const [showPassword, setShowPassword] = useState(false);
+
+    // fetching the isInitializing state to determine if the auth state is still being determined
+    const isInitializing = useAuthStore((state) => state.isInitializing);
 
     const {
         register,
@@ -43,6 +49,10 @@ export default function LoginPage() {
             // React Query exposes the error through loginMutation.error.
         }
     };
+
+    if (isInitializing) {
+            return <PairedRevolution />;
+        }
 
     return (
         <div className="w-full max-w-md space-y-6 px-1 sm:space-y-8 sm:px-0">
@@ -103,7 +113,7 @@ export default function LoginPage() {
                             onClick={() =>
                                 setShowPassword((visible) => !visible)
                             }
-                            className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                            className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                             aria-label={
                                 showPassword
                                     ? "Hide password"
@@ -138,8 +148,9 @@ export default function LoginPage() {
                 {/* Submit */}
                 <Button
                     type="submit"
+                    variant="default"
                     disabled={loginMutation.isPending}
-                    className="h-10 w-full rounded-lg bg-brand-teal font-light text-white hover:bg-brand-teal/90 sm:h-11"
+                    className="h-10 w-full rounded-lg text-white  sm:h-11 cursor-pointer"
                 >
                     {loginMutation.isPending ? <Spinner /> : "Sign in"}
                 </Button>
