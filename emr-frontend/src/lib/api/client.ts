@@ -200,7 +200,27 @@ class ApiClient {
                 return undefined as T;
             }
 
-            return (await response.json()) as T;
+            const payload = await response.json();
+
+            // Your backend wraps every response in { success, message, data } —
+            // unwrap it here, once, so every API file can type its calls as the
+            // plain resource shape (Admission, Patient, etc.) instead of needing
+            // to know about or manually unwrap the envelope itself.
+            if (payload && typeof payload === "object" && "success" in payload && "data" in payload) {
+                // Paginated envelope: { success, message, data, meta } — keep data
+                // and meta together so callers typed as ApiPaginated<T> still work.
+                if ("meta" in payload) {
+                    return { data: payload.data, meta: payload.meta } as T;
+                }
+                // Plain envelope: { success, message, data } — just the resource.
+                return payload.data as T;
+            }
+
+            // Fallback for any endpoint that doesn't follow the envelope — shouldn't
+            // normally happen given your backend's consistent response.OK() helper,
+            // but avoids silently breaking something unexpected.
+            return payload as T;
+
         } catch (error) {
             if (error instanceof ApiError) throw error;
             if (error instanceof DOMException && error.name === "AbortError") {

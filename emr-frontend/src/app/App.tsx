@@ -16,7 +16,7 @@ import NotFoundPage from "@/pages/NotFoundPage";
 // Domain pages — uncomment as each one actually gets built:
 // import PatientsListPage from "@/features/patients/pages/PatientsListPage";
 // import BillingPage from "@/features/billing/pages/BillingPage";
-// import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
+import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -49,7 +49,7 @@ const router = createBrowserRouter([
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.ADMISSIONS_VIEW]} />,
                         children: [
-                            // { path: "/admissions", element: <AdmissionsListPage />, handle: { title: "Admissions" } },
+                            { path: "/admissions", element: <AdmissionsListPage />, handle: { title: "Admissions" } },
                         ],
                     },
 

@@ -28,7 +28,7 @@ export const usersApi = {
         page?: number;
         limit?: number;
     }) =>
-        apiClient.get<ApiPaginated<Response>>(
+        apiClient.get<ApiPaginated<Response[]>>(
             API_ENDPOINTS.users.users,
             {
                 params

@@ -30,7 +30,7 @@ export interface BedResponse {
     status: BedStatus;
 }
 
-export interface Response {
+export interface Admission {
     id: number;
     patient_id: number;
     bed_id: number;
@@ -46,5 +46,5 @@ export interface Response {
 }
 
 export interface DischargeInput {
-    discharge_summary?: string; 
+    discharge_summary?: string;
 }

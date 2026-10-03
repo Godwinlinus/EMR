@@ -7,6 +7,8 @@ import type {
     TransferInput,
     DischargeInput,
     BedResponse,
+    Admission,
+    AdmissionStatus,
 } from "../types";
 import type { ApiPaginated } from "@/types/api";
 
@@ -15,75 +17,53 @@ export const admissionsApi = {
     createBed: (data: CreateBed, idempotencyKey?: string) =>
         apiClient.post<BedResponse>(
             API_ENDPOINTS.admissions.beds,
-            data, 
-            {
-                idempotencyKey,
-            }
-    ),
+            data,
+            { idempotencyKey },
+        ),
 
     listBeds: () =>
-        apiClient.get<BedResponse[]>(
-            API_ENDPOINTS.admissions.beds
-    ),
+        apiClient.get<BedResponse[]>(API_ENDPOINTS.admissions.beds),
 
     // Admissions
     create: (data: CreateInput, idempotencyKey?: string) =>
-        apiClient.post<Response>(
+        apiClient.post<Admission>(
             API_ENDPOINTS.admissions.admissions,
-            data, 
-            {
-                idempotencyKey,
-            }
-    ),
+            data,
+            { idempotencyKey },
+        ),
 
     get: (id: number) =>
-        apiClient.get<Response>(
-            API_ENDPOINTS.admissions.admission(id)
-    ),
+        apiClient.get<Admission>(API_ENDPOINTS.admissions.admission(id)),
 
     listByPatient: (
         patientId: number,
-        params?: {
-            page?: number;
-            limit?: number;
-            }
+        params?: { page?: number; limit?: number },
     ) =>
-        apiClient.get<ApiPaginated<Response[]>>(
+        apiClient.get<ApiPaginated<Admission[]>>(
             API_ENDPOINTS.admissions.byPatient(patientId),
-            { params }
-    ),
-
-    listByStatus: ( status?: string) =>
-        apiClient.get<Response[]>(
-            API_ENDPOINTS.admissions.admissions,
-            {
-                params: {status}
-            }
+            { params },
         ),
 
-    transfer: (
-        id: number,
-        data: TransferInput,
-        idempotencyKey?: string
-    ) =>
-        apiClient.patch<Response>(
+    listByStatus: (status?: AdmissionStatus) =>
+        apiClient.get<Admission[]>(API_ENDPOINTS.admissions.admissions, {
+            params: { status },
+        }),
+
+    transfer: (id: number, data: TransferInput, idempotencyKey?: string) =>
+        apiClient.patch<Admission>(
             API_ENDPOINTS.admissions.transfer(id),
-            data, 
-            {
-                idempotencyKey
-            }
-    ),
+            data,
+            { idempotencyKey },
+        ),
 
     dischargeAdmission: (
         id: number,
         data?: DischargeInput,
-        idempotencyKey?: string
+        idempotencyKey?: string,
     ) =>
-        apiClient.patch(
+        apiClient.patch<Admission>(
             API_ENDPOINTS.admissions.discharge(id),
-        data, 
-        {
-            idempotencyKey
-        }
-    ),
+            data,
+            { idempotencyKey },
+        ),
 };
