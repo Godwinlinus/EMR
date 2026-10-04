@@ -2,6 +2,7 @@ export interface ApiErrorResponse {
     success: false;
     message: string;
     errors?: Record<string, string>;
+    data?: unknown; // present for ConflictWithData-style responses (e.g. duplicate candidates)
 }
 
 export class ApiError extends Error {
@@ -19,18 +20,21 @@ export class ApiError extends Error {
     requestId?: string;
 
     readonly cause?: unknown;
+    readonly data?: unknown;
 
     constructor(
         message: string,
         status: number,
         fields?: Record<string, string>,
         cause?: unknown,
+        data?: unknown,
     ) {
         super(message);
         this.name = "ApiError";
         this.status = status;
         this.fields = fields;
         this.cause = cause;
+        this.data = data;
 
         Object.setPrototypeOf(this, ApiError.prototype);
     }
@@ -47,9 +51,14 @@ export class ApiError extends Error {
         return this.status === 400;
     }
 
+    get isConflict(): boolean { 
+        return this.status === 409; 
+    }
+
     static async fromResponse(response: Response): Promise<ApiError> {
         let message = `Request failed with status ${response.status}`;
         let fields: Record<string, string> | undefined;
+        let data: unknown;
 
         try {
             const body: unknown = await response.json();
@@ -58,12 +67,13 @@ export class ApiError extends Error {
                 if (isRecord(body.errors)) {
                     fields = body.errors as Record<string, string>;
                 }
+                if ("data" in body) data = body.data;
             }
         } catch {
             // Not JSON, or empty body — fall back to the generic message.
         }
 
-        return new ApiError(message, response.status, fields);
+        return new ApiError(message, response.status, fields, data);
     }
 }
 

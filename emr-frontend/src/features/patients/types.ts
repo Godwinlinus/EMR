@@ -1,5 +1,5 @@
 import type { Gender, MaritalStatus, PatientStatus } from "./schemas/schema";
-export interface Response {
+export interface Patient {
     id: number;
     patient_number: string;
     first_name: string;
