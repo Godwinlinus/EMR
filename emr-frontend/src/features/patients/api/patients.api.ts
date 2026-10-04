@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    Response,
+    Patient,
 } from "../types";
 import type {
     ArchiveInput,
@@ -14,7 +14,7 @@ import type { ApiPaginated } from "@/types/api";
 
 export const patientsApi = {
     create: (data: CreateInput, idempotencyKey?: string) =>
-        apiClient.post<Response>(
+        apiClient.post<Patient>(
             API_ENDPOINTS.patients.patients,
             data,
             {
@@ -23,7 +23,7 @@ export const patientsApi = {
     ),
     
     get: (id: number) =>
-        apiClient.get<Response>(
+        apiClient.get<Patient>(
             API_ENDPOINTS.patients.patient(id),
     ),
 
@@ -33,7 +33,7 @@ export const patientsApi = {
         limit?: number;
         include_archived?: boolean;
     }) =>
-        apiClient.get<ApiPaginated<Response[]>>(
+        apiClient.get<ApiPaginated<Patient[]>>(
             API_ENDPOINTS.patients.patients,
             { 
                 params
@@ -41,7 +41,7 @@ export const patientsApi = {
     ),
     
     update: (id: number, data: UpdateInput, idempotencyKey?: string) =>
-        apiClient.put<Response>(
+        apiClient.put<Patient>(
             API_ENDPOINTS.patients.patient(id),
             data,
             {

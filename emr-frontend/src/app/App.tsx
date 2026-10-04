@@ -13,8 +13,10 @@ import DashboardPage from "@/pages/DashboardPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 
-// Domain pages — uncomment as each one actually gets built:
-// import PatientsListPage from "@/features/patients/pages/PatientsListPage";
+// Domain pages
+import PatientsListPage from "@/features/patients/pages/PatientsListPage";
+import CreatePatientPage from "@/features/patients/pages/CreatePatientPage";
+import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
 // import BillingPage from "@/features/billing/pages/BillingPage";
 import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
 
@@ -41,7 +43,14 @@ const router = createBrowserRouter([
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_VIEW]} />,
                         children: [
-                            // { path: "/patients", element: <PatientsListPage />, handle: { title: "Patients" } },
+                            { path: "/patients", element: <PatientsListPage />, handle: { title: "Patients" } },
+                            { path: "/patients/:id", element: <PatientDetailPage />, handle: { title: "Patient Details" } },
+                            {
+                                element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_CREATE]} />,
+                                children: [
+                                    { path: "/patients/new", element: <CreatePatientPage />, handle: { title: "Register Patient" } },
+                                ],
+                            },
                         ],
                     },
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import { patientsApi } from "./patients.api";
 import { apiClient } from "@/lib/api/client";
-import type { Response } from "../types";
+import type { Patient } from "../types";
 import type { UpdateInput } from "../schemas/schema";
 import type { ArchiveInput } from "../schemas/schema";
 import type { CreateInput } from "../schemas/schema";
@@ -58,7 +58,7 @@ describe("patientsApi", () => {
             first_name: "John",
             middle_name: null,
             last_name: "Doe",
-        } as Response;
+        } as Patient;
 
         vi.mocked(apiClient.get).mockResolvedValue(patient);
 
@@ -79,7 +79,7 @@ describe("patientsApi", () => {
             patient_number: "PT-00123",
             first_name: "John",
             last_name: "Doe",
-        } as Response;
+        } as Patient;
 
         vi.mocked(apiClient.put).mockResolvedValue(patient);
 
@@ -96,7 +96,7 @@ describe("patientsApi", () => {
 
     it("creates a patient", async () => {
         const data = { first_name: "Jane", last_name: "Doe" } as CreateInput;
-        const patient = { id: 456, ...data } as Response;
+        const patient = { id: 456, ...data } as Patient;
 
         vi.mocked(apiClient.post).mockResolvedValue(patient);
 

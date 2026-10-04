@@ -35,15 +35,11 @@ export function useUpdatePatient() {
     const queryClient = useQueryClient();
 
     return useMutationWithIdempotency({
-        mutationFn: ({ id, data, idempotencyKey }: { id: number; data: UpdateInput; idempotencyKey?: string }) =>
+        mutationFn: ({ id, data }: { id: number; data: UpdateInput }, idempotencyKey) =>
             patientsApi.update(id, data, idempotencyKey),
         onSuccess: (_result, variables) => {
-            queryClient.invalidateQueries({
-                queryKey: patientsKeys.detail(variables.id),
-            });
-            queryClient.invalidateQueries({
-                queryKey: [...patientsKeys.all, "search"],
-            });
+            queryClient.invalidateQueries({ queryKey: patientsKeys.detail(variables.id) });
+            queryClient.invalidateQueries({ queryKey: [...patientsKeys.all, "search"] });
         },
     });
 }
@@ -52,15 +48,11 @@ export function useArchivePatient() {
     const queryClient = useQueryClient();
 
     return useMutationWithIdempotency({
-        mutationFn: ({ id, data, idempotencyKey }: { id: number; data: ArchiveInput; idempotencyKey?: string }) =>
+        mutationFn: ({ id, data }: { id: number; data: ArchiveInput }, idempotencyKey) =>
             patientsApi.archive(id, data, idempotencyKey),
         onSuccess: (_result, variables) => {
-            queryClient.invalidateQueries({
-                queryKey: patientsKeys.detail(variables.id),
-            });
-            queryClient.invalidateQueries({
-                queryKey: [...patientsKeys.all, "search"],
-            });
+            queryClient.invalidateQueries({ queryKey: patientsKeys.detail(variables.id) });
+            queryClient.invalidateQueries({ queryKey: [...patientsKeys.all, "search"] });
         },
     });
 }

@@ -6,7 +6,8 @@ import type { CreateInput } from "../types";
 import { useBeds } from "../hooks/queries";
 import { useCreateAdmission } from "../hooks/mutations";
 import { useUsers } from "@/features/users/hooks/queries";
-import { usePatientSearch } from "@/features/patients/hooks/queries";;
+import { usePatientSearch } from "@/features/patients/hooks/queries";
+import { useAuthStore } from "@/lib/auth/authStore";
 
 import {
     Dialog,
@@ -46,6 +47,8 @@ export function CreateAdmissionDialog({ trigger }: CreateAdmissionDialogProps) {
         return () => clearTimeout(timeout);
     }, [patientSearch]);
 
+    const user = useAuthStore((state) => state.user);
+
     const createAdmission = useCreateAdmission();
     const { data: beds } = useBeds();
     const { data: usersPage } = useUsers({ limit: 100 });
@@ -68,6 +71,15 @@ export function CreateAdmissionDialog({ trigger }: CreateAdmissionDialogProps) {
     } = useForm<CreateInput>({
         resolver: zodResolver(createAdmissionSchema),
     });
+
+    // Default provider_id to the logged-in user if they're a doctor —
+    // still fully editable, so a receptionist (not in `doctors`) sees no
+    // pre-selection and picks normally.
+    useEffect(() => {
+        if (user && doctors.some((d) => d.id === user.id)) {
+            setValue("provider_id", user.id);
+        }
+    }, [doctors, user, setValue]);
 
     const selectedPatientId = watch("patient_id");
     const selectedPatient = patients.find((p) => p.id === selectedPatientId);
