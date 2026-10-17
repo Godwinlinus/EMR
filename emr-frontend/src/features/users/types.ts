@@ -1,6 +1,6 @@
 import type { UserStatus } from "./schemas/schema";
 
-export interface Response {
+export interface User {
     id: number;
     username: string;
     email: string | null;

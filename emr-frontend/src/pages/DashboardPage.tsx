@@ -1,140 +1,94 @@
-import { Link } from "react-router-dom";
-
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
+import { CalendarWithPresets } from "@/components/components/calendar";
 import { useAuthStore } from "@/lib/auth/authStore";
 
-import {
-    Users,
-    CalendarDays,
-    Stethoscope,
-    Bed,
-    FlaskConical,
-    Pill,
-    Receipt,
-    Package,
-    ClipboardList,
-    UserCog,
-    ShieldCheck,
-} from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import PatientSearch from "@/features/patients/components/Search";
 import { useHasAccess } from "@/hooks/useHasAccess";
 import { PERMISSIONS } from "@/constants/permissions";
 
-const modules = [
-    { title: "Patients", category: "Clinical", path: "/patients", icon: Users, permissions: [PERMISSIONS.PATIENTS_VIEW] },
-    { title: "Appointments", category: "Clinical", path: "/appointments", icon: CalendarDays, permissions: [PERMISSIONS.APPOINTMENTS_VIEW] },
-    { title: "Encounters", category: "Clinical", path: "/encounters", icon: Stethoscope, permissions: [PERMISSIONS.ENCOUNTERS_VIEW] },
-    { title: "Admissions", category: "Clinical", path: "/admissions", icon: Bed, permissions: [PERMISSIONS.ADMISSIONS_VIEW] },
-    { title: "Laboratory", category: "Services", path: "/laboratory", icon: FlaskConical, permissions: [PERMISSIONS.LAB_RESULTS_VIEW] },
-    { title: "Pharmacy", category: "Services", path: "/pharmacy", icon: Pill, permissions: [PERMISSIONS.PHARMACY_PRESCRIPTIONS_VIEW] },
-    { title: "Billing", category: "Services", path: "/billing", icon: Receipt, permissions: [PERMISSIONS.BILLING_INVOICE_VIEW, PERMISSIONS.BILLING_PAYMENT_VIEW], mode: "any" as const },
-    { title: "Inventory", category: "Services", path: "/inventory", icon: Package, permissions: [PERMISSIONS.INVENTORY_ITEMS_VIEW] },
-    { title: "Reports", category: "Insights", path: "/reports", icon: ClipboardList, permissions: [PERMISSIONS.REPORTS_VIEW] },
-    { title: "Users", category: "Administration", path: "/users", icon: UserCog, permissions: [PERMISSIONS.USERS_VIEW] },
-    { title: "Roles", category: "Administration", path: "/roles", icon: ShieldCheck, permissions: [PERMISSIONS.ROLES_VIEW] },
-];
+
+function Card({
+    title,
+    children,
+    className = "",
+}: {
+    title?: string;
+    children: React.ReactNode;
+    className?: string;
+}) {
+    return (
+        <section className={`rounded-md bg-white p-5 shadow-sm ${className}`}>
+            {title && <h2 className="mb-4 text-sm font-semibold text-gray-900">{title}</h2>}
+            {children}
+        </section>
+    );
+}
 
 export default function DashboardPage() {
-    // useHasAccess can't be called inside .filter() — hooks must run
-    // unconditionally, in the same order, every render. So every module's
-    // access is checked up front, then used to filter afterward.
-    const accessFlags = modules.map((m) =>
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        useHasAccess({ permissions: m.permissions, mode: m.mode }),
-    );
-    const visibleModules = modules.filter((_, i) => accessFlags[i]);
-
-    // fetching user
     const user = useAuthStore((state) => state.user);
 
-    // setting time of the day 
-    const [currentTime, setCurrentTime] = useState(new Date());
+    const navigate = useNavigate();
 
+    const canViewPatients = useHasAccess({permissions: [PERMISSIONS.PATIENTS_VIEW]})
+
+    // live clock
+    const [now, setNow] = useState(new Date());
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentTime(new Date());
-        }, 1000);
-
-        return () => clearInterval(interval);
+        const id = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(id);
     }, []);
 
-    const hour = currentTime.getHours();
-
-    const greeting =
-        hour < 12
-            ? "Good morning"
-            : hour < 17
-            ? "Good afternoon"
-            : "Good evening";
-
-    const time = currentTime.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-    });
+    const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const dateLabel = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 
     return (
-        <div className="w-full p-6 md:p-8">
-            <div className="mb-8 flex items-start justify-between">
-                {/* Greeting */}
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {greeting},{" "}
-                        <span className="font-semibold leading-none">
-                            {user?.username ?? "User"}
-                        </span>
-                    </h1>
+        <div className="min-h-full w-full bg-gray-50 p-6 md:p-8">
 
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Jump to a module.
+            {/* Top row */}
+            <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                    <p className="text-lg font-semibold text-gray-900">
+                        Welcome, {user?.username ?? "User"}!
                     </p>
-                </div>
 
-                {/* Digital clock */}
-                <div className="text-right">
-                    <p className="font-mono text-2xl font-semibold tracking-tight">
+                    <p className="mt-3 font-mono text-2xl font-semibold tabular-nums text-green-700">
                         {time}
                     </p>
-
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {currentTime.toLocaleDateString([], {
-                            weekday: "long",
-                            month: "short",
-                            day: "numeric",
-                        })}
-                    </p>
                 </div>
-        </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {visibleModules.map((module) => {
-                    const Icon = module.icon;
-                    return (
-                        <Link key={module.title} to={module.path} className="group">
-                            <Card className="h-full bg-muted rounded-xl border transition-all duration-200 hover:border-foreground/20 hover:shadow-sm">
-                                <CardContent className="flex flex-col justify-center p-6">
-                                    <div className="mb-4">
-                                        <Icon
-                                            className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-foreground"
-                                            strokeWidth={1.7}
-                                        />
-                                    </div>
-                                    <h2 className="text-base font-semibold">{module.title}</h2>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    );
-                })}
-            </div>
-
-            {visibleModules.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                    No modules available for your account.
+                <p className="mt-1 text-sm text-gray-500">
+                    {dateLabel}
                 </p>
-            )}
+
+                {canViewPatients && (
+                    <div className="w-full sm:w-72 sm:shrink-0">
+                        <PatientSearch
+                            className="w-full"
+                            onSelect={(patient) =>
+                                navigate(`/patients/${patient.id}`)
+                            }
+                        />
+                    </div>
+                )}
+            </Card>
+
+            {/* Main grid */}
+            <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+                {/* Left: agenda + chart */}
+                <div className="space-y-4 xl:col-span-2">
+                </div>
+
+                {/* Right: calendar + updates */}
+                <div className="space-y-4">
+                    <Card title="Calendar">
+                        <CalendarWithPresets />
+                    </Card>
+                </div>
+            </div>
         </div>
     );
 }

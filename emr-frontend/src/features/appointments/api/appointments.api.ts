@@ -6,13 +6,13 @@ import type {
     RescheduleInput,
     StatusInput,
     CancelInput,
-    Response,
+    Appointments,
 } from "../types";
 import type { ApiPaginated } from "@/types/api";
 
-export const appointments = {
+export const appointmentsApi = {
     create: (data: CreateInput, idempotencyKey?: string) => 
-        apiClient.post<Response>(
+        apiClient.post<Appointments>(
             API_ENDPOINTS.appointments.appointments,
             data,
             {
@@ -20,12 +20,9 @@ export const appointments = {
             }
         ),
 
-    get: (id: number, idempotencyKey?: string) =>
-        apiClient.get<Response>(
+    get: (id: number) =>
+        apiClient.get<Appointments>(
             API_ENDPOINTS.appointments.appointment(id),
-            {
-                idempotencyKey,
-            }
         ),
 
     listByPatient: (
@@ -35,7 +32,7 @@ export const appointments = {
             limit?: number,
         }
     ) =>
-        apiClient.get<ApiPaginated<Response[]>>(
+        apiClient.get<ApiPaginated<Appointments[]>>(
             API_ENDPOINTS.appointments.byPatient(patientId),
             {
                 params,
@@ -48,22 +45,16 @@ export const appointments = {
             date?: string
         }
     ) =>
-        apiClient.get<Response[]>(
+        apiClient.get<Appointments[]>(
             API_ENDPOINTS.appointments.byProvider(providerId),
             { params }
     ),
 
-    updateStatus: (
-        id: number, 
-        data: StatusInput,
-        idempotencyKey?: string
-    ) =>
-        apiClient.patch(
+    updateStatus: (id: number, data: StatusInput, idempotencyKey?: string) =>
+        apiClient.patch<Appointments>(
             API_ENDPOINTS.appointments.updateStatus(id),
             data,
-            {
-                idempotencyKey,
-            }
+            { idempotencyKey },
         ),
 
     reschedule: (
@@ -71,7 +62,7 @@ export const appointments = {
         data: RescheduleInput,
         idempotencyKey?: string
     ) =>
-        apiClient.patch<Response>(
+        apiClient.patch<Appointments>(
             API_ENDPOINTS.appointments.reschedule(id),
             data,
             {
@@ -79,16 +70,10 @@ export const appointments = {
             }
         ),
 
-    cancel: (
-        id: number,
-        data: CancelInput,
-        idempotencyKey?: string
-    ) =>
-        apiClient.patch(
+    cancel: (id: number, data: CancelInput, idempotencyKey?: string) =>
+        apiClient.patch<Appointments>(
             API_ENDPOINTS.appointments.cancel(id),
             data,
-            {
-                idempotencyKey,
-            }
+            { idempotencyKey },
         ),
 }

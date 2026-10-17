@@ -6,14 +6,16 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Plus, Search, Pencil } from "lucide-react";
-
 import { ArchivePatientDialog } from "./ArchivePatientDialog";
 
 export default function PatientsListPage() {
     const navigate = useNavigate();
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [includeArchived, setIncludeArchived] = useState(false);
 
     useEffect(() => {
         const timeout = setTimeout(() => setDebouncedSearch(search), 300);
@@ -23,6 +25,7 @@ export default function PatientsListPage() {
     const { data: patientsPage, isLoading, isError } = usePatientSearch({
         search: debouncedSearch,
         limit: 20,
+        include_archived: includeArchived,
     });
 
     const canCreate = useHasAccess({ permissions: [PERMISSIONS.PATIENTS_CREATE] });
@@ -38,7 +41,7 @@ export default function PatientsListPage() {
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                        placeholder="Search by name..."
+                        placeholder="Search by name, ID, or phone number..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="pl-9"
@@ -53,8 +56,19 @@ export default function PatientsListPage() {
                 )}
             </div>
 
+            <div className="cd flex items-center gap-2">
+                <Checkbox
+                    id="include-archived"
+                    checked={includeArchived}
+                    onCheckedChange={(checked) => setIncludeArchived(checked === true)}
+                />
+                <Label htmlFor="include-archived" className="text-sm font-normal">
+                    Show archived patients
+                </Label>
+            </div>
+
             {isLoading && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4">
                     {Array.from({ length: 8 }).map((_, i) => (
                         <Skeleton key={i} className="h-28 rounded-lg" />
                     ))}
@@ -72,39 +86,53 @@ export default function PatientsListPage() {
             )}
 
             {!isLoading && !isError && patients.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {patients.map((patient) => (
-                        <div key={patient.id} className="rounded-lg border p-4 shadow-sm">
-                            <div className="mb-2">
-                                <p className="font-medium">
-                                    {patient.first_name} {patient.middle_name ?? ""} {patient.last_name}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                    {patient.patient_number}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    {patient.gender} · {patient.phone ?? "No phone on file"}
-                                </p>
-                            </div>
+                <div className="grid grid-cols-1 gap-4 ">
+                    {patients.map((patient) => {
+                        const isArchived = patient.status === "archived";
 
-                            <div className="flex items-center gap-2 border-t pt-2">
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => navigate(`/patients/${patient.id}`)}
-                                >
-                                    <Pencil className="h-4 w-4" />
-                                </Button>
+                        return (
+                            <div
+                                key={patient.id}
+                                className={`rounded-lg flex justify-between border p-4 shadow-sm ${isArchived ? "opacity-60" : ""}`}
+                            >
+                                <div className="mb-2">
+                                    <div className="flex items-center gap-2">
+                                        <p className="font-medium">
+                            /-                {patient.first_name} {patient.middle_name ?? ""} {patient.last_name}
+                                        </p>
+                                        {isArchived && (
+                                            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                                                Archived
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">
+                                        {patient.patient_number}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {patient.gender} · {patient.phone ?? "No phone on file"}
+                                    </p>
+                                </div>
 
-                                {canArchive && (
-                                    <ArchivePatientDialog
-                                        patientId={patient.id}
-                                        patientName={`${patient.first_name} ${patient.last_name}`}
-                                    />
-                                )}
+                                <div className="flex items-center gap-2 pt-2">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => navigate(`/patients/${patient.id}`)}
+                                    >
+                                        <Pencil className="h-4 w-4" />
+                                    </Button>
+
+                                    {canArchive && !isArchived && (
+                                        <ArchivePatientDialog
+                                            patientId={patient.id}
+                                            patientName={`${patient.first_name} ${patient.last_name}`}
+                                        />
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>

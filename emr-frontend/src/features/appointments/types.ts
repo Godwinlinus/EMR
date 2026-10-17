@@ -28,7 +28,7 @@ export interface CancelInput {
     reason: string;
 }
 
-export interface Response {
+export interface Appointments {
     id: number;
     patient_id: number;
     provider_id: number;

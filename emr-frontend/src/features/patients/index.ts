@@ -12,3 +12,4 @@ export * from "./schemas/schema";
 export * from "./types";
 
 // Components
+export * from "./components/Search";
