@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
-    Response
+    User
 } from "../types";
 import type {
     CreateInput,
@@ -12,7 +12,7 @@ import type { ApiPaginated } from "@/types/api";
 
 export const usersApi = {
     create: (data: CreateInput, idempotencyKey?: string) =>
-        apiClient.post<Response>(
+        apiClient.post<User>(
             API_ENDPOINTS.users.users,
             data,
             {
@@ -21,14 +21,14 @@ export const usersApi = {
         ),
 
     get: (id: number) =>
-        apiClient.get<Response>(
+        apiClient.get<User>(
             API_ENDPOINTS.users.user(id)
         ),
     list: (params?: {
         page?: number;
         limit?: number;
     }) =>
-        apiClient.get<ApiPaginated<Response[]>>(
+        apiClient.get<ApiPaginated<User[]>>(
             API_ENDPOINTS.users.users,
             {
                 params

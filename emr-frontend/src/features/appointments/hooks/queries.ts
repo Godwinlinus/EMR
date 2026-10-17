@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { appointmentsKeys } from "./mutations";
-import { appointments } from "../api/appointments.api";
+import { appointmentsApi } from "../api/appointments.api";
 
 export function useAppointment(id: number, options?: { enabled?: boolean }) {
     return useQuery({
         queryKey: appointmentsKeys.detail(id),
-        queryFn: () => appointments.get(id),
+        queryFn: () => appointmentsApi.get(id),
         enabled: options?.enabled ?? Boolean(id),
     });
 }
@@ -17,7 +17,7 @@ export function useAppointmentsByPatient(
     ) {
     return useQuery({
         queryKey: appointmentsKeys.byPatient(patientId, params),
-        queryFn: () => appointments.listByPatient(patientId, params),
+        queryFn: () => appointmentsApi.listByPatient(patientId, params),
         enabled: options?.enabled ?? Boolean(patientId),
     });
 }
@@ -29,7 +29,7 @@ export function useAppointmentsByProvider(
     ) {
     return useQuery({
         queryKey: appointmentsKeys.byProvider(providerId, params),
-        queryFn: () => appointments.listByProvider(providerId, params),
+        queryFn: () => appointmentsApi.listByProvider(providerId, params),
         enabled: options?.enabled ?? Boolean(providerId),
     });
 }

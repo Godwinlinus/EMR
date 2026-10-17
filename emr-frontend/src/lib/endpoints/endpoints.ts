@@ -182,4 +182,12 @@ export const API_ENDPOINTS = {
         byPatient: (patientId: number) =>
             `/patients/${patientId}/vitals`,
     },
+
+    notification: {
+        notifications: "/notifications",
+
+        markAllRead: "notifications/read-all",
+        markRead: (id: number) =>
+            `/notifications/${id}/read`,
+    }
 };

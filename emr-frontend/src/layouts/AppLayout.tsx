@@ -36,8 +36,14 @@ import {
     SidebarTrigger,
     SidebarInset,
 } from "@/components/ui/sidebar";
+import NotificationBell from "@/features/notifcations/components/NotificationBell";
+import useNotificationSocket from "@/features/notifcations/hooks/useNotificationSocket";
 
 export default function AppLayout() {
+
+    // websocket
+    useNotificationSocket();
+    
     // RBAC
     const canViewUsers = useHasAccess({ permissions: [PERMISSIONS.USERS_VIEW] });
     const canViewPatients = useHasAccess({ permissions: [PERMISSIONS.PATIENTS_VIEW] });
@@ -64,6 +70,7 @@ export default function AppLayout() {
 
     // fetching the user name 
     const user = useAuthStore((state) => state.user);
+
 
     const matches = useMatches();
     const currentTitle = matches
@@ -316,7 +323,7 @@ export default function AppLayout() {
 
             </Sidebar>
             <SidebarInset className="flex flex-1 flex-col">
-                <header className="sticky top-0 z-50 flex items-center justify-between border-b p-4 bg-background">
+                <header className="sticky top-0 z-50 flex items-center justify-between p-4 bg-background">
                     <div className="flex items-center gap-2">
                         <SidebarTrigger />
                         <span className="font-semibold tracking-wide">
@@ -324,16 +331,23 @@ export default function AppLayout() {
                         </span>
                     </div>
 
-                    {user && (
-                        <div className="flex items-center gap-2">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground/40 text-sm font-semibold text-white">
-                                {user.username.charAt(0).toUpperCase()}
+                    
+                    <div className="flex min-w-0 items-center justify-end gap-4">
+
+                        <NotificationBell />
+
+                        {user && (
+                            <div className="flex shrink-0 items-center gap-2">
+                                <div className="flex size-9 items-center justify-center rounded-full border border-border bg-muted text-sm font-semibold text-foreground">
+                                    {user.username.charAt(0).toUpperCase()}
+                                </div>
+
+                                <span className="max-w-36 truncate text-sm font-medium">
+                                    {user.username}
+                                </span>
                             </div>
-                            <div className="flex flex-col">
-                                <span className="text-sm font-medium leading-none">{user.username}</span>
-                            </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </header>
 
                 <main className="flex-1 p-6">

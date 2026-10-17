@@ -17,6 +17,9 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import PatientsListPage from "@/features/patients/pages/PatientsListPage";
 import CreatePatientPage from "@/features/patients/pages/CreatePatientPage";
 import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
+import AppointmentsListPage from "@/features/appointments/pages/AppointmentsListPage";
+import UserListPage from "@/features/users/pages/UsersListPage";
+import CreateUserDialogue from "@/features/users/pages/CreateUserDialogue";
 // import BillingPage from "@/features/billing/pages/BillingPage";
 import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
 
@@ -62,6 +65,14 @@ const router = createBrowserRouter([
                         ],
                     },
 
+                    // permission-gated: appointments
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.APPOINTMENTS_VIEW]} />,
+                        children: [
+                            { path: "/appointments", element: <AppointmentsListPage />, handle: { title: "Appointments" } },
+                        ],
+                    },
+
                     // Permission-gated: billing — ANY of either view permission
                     {
                         element: (
@@ -72,6 +83,20 @@ const router = createBrowserRouter([
                         ),
                         children: [
                             // { path: "/billing", element: <BillingPage />, handle: { title: "Billing" } },
+                        ],
+                    },
+
+                    // permission-gated: users
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.USERS_VIEW]} />,
+                        children: [
+                            { path: "/users", element: <UserListPage />, handle: { title: "Users" } },
+                            { 
+                                element: <RequirePermission permissions={[PERMISSIONS.USERS_CREATE]} />,
+                                children: [ 
+                                        { path: "/users/new", element: <CreateUserDialogue />, handle: { title: "Create User" } }
+                                    ]
+                            },
                         ],
                     },
                 ],
