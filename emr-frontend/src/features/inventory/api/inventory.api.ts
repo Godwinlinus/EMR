@@ -28,6 +28,8 @@ export const inventoryApi = {
     ),
 
     listItems:(params?: {
+        category?: string;
+        low_stock?: boolean;
         page?: number;
         limit?: number;
     }

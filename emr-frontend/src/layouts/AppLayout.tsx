@@ -1,10 +1,9 @@
-import { Outlet, NavLink, useMatches } from "react-router-dom";
+import { NavLink, Outlet, useMatches } from "react-router-dom";
 
 import { useHasAccess } from "@/hooks/useHasAccess";
-import { useLogout } from "../features/auth/hooks/mutations";
+import { useLogout } from "@/features/auth/hooks/mutations";
 import { useAuthStore } from "@/lib/auth/authStore";
-
-import { PERMISSIONS } from "../constants/permissions";
+import { PERMISSIONS } from "@/constants/permissions";
 
 import {
     LayoutDashboard,
@@ -20,6 +19,9 @@ import {
     BarChart3,
     LogOut,
     Stethoscope,
+    Activity,
+    ChevronRight,
+    LoaderCircle,
 } from "lucide-react";
 
 import {
@@ -36,313 +38,337 @@ import {
     SidebarTrigger,
     SidebarInset,
 } from "@/components/ui/sidebar";
+
 import NotificationBell from "@/features/notifcations/components/NotificationBell";
 import useNotificationSocket from "@/features/notifcations/hooks/useNotificationSocket";
 
-export default function AppLayout() {
+type NavigationItem = {
+    title: string;
+    url: string;
+    icon: React.ElementType;
+    visible: boolean;
+};
 
-    // websocket
+type NavigationGroup = {
+    label: string;
+    items: NavigationItem[];
+};
+
+function getInitials(username: string) {
+    return username
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join("");
+}
+
+export default function AppLayout() {
+    // Notifications
     useNotificationSocket();
-    
+
     // RBAC
-    const canViewUsers = useHasAccess({ permissions: [PERMISSIONS.USERS_VIEW] });
-    const canViewPatients = useHasAccess({ permissions: [PERMISSIONS.PATIENTS_VIEW] });
-    const canViewAdmissions = useHasAccess({ permissions: [PERMISSIONS.ADMISSIONS_VIEW] });
-    const canViewAppointments = useHasAccess({ permissions: [PERMISSIONS.APPOINTMENTS_VIEW] });
-    const canViewPharmacy = useHasAccess({ permissions: [PERMISSIONS.PHARMACY_PRESCRIPTIONS_VIEW] });
-    const canViewLaboratory = useHasAccess({ permissions: [PERMISSIONS.LAB_RESULTS_VIEW] });
+    const canViewUsers = useHasAccess({
+        permissions: [PERMISSIONS.USERS_VIEW],
+    });
+
+    const canViewPatients = useHasAccess({
+        permissions: [PERMISSIONS.PATIENTS_VIEW],
+    });
+
+    const canViewAdmissions = useHasAccess({
+        permissions: [PERMISSIONS.ADMISSIONS_VIEW],
+    });
+
+    const canViewAppointments = useHasAccess({
+        permissions: [PERMISSIONS.APPOINTMENTS_VIEW],
+    });
+
+    const canViewPharmacy = useHasAccess({
+        permissions: [PERMISSIONS.PHARMACY_PRESCRIPTIONS_VIEW],
+    });
+
+    const canViewLaboratory = useHasAccess({
+        permissions: [PERMISSIONS.LAB_RESULTS_VIEW],
+    });
+
     const canViewBilling = useHasAccess({
-        permissions: [PERMISSIONS.BILLING_INVOICE_VIEW, PERMISSIONS.BILLING_PAYMENT_VIEW],
+        permissions: [
+            PERMISSIONS.BILLING_INVOICE_VIEW,
+            PERMISSIONS.BILLING_PAYMENT_VIEW,
+        ],
         mode: "any",
     });
-    const canViewRoles = useHasAccess({ permissions: [PERMISSIONS.ROLES_VIEW] });
-    const canViewInventory = useHasAccess({ permissions: [PERMISSIONS.INVENTORY_ITEMS_VIEW] });
-    const canViewReports = useHasAccess({ permissions: [PERMISSIONS.REPORTS_VIEW] });
-    const canViewEncounters = useHasAccess({ permissions: [PERMISSIONS.ENCOUNTERS_VIEW]});
 
-    const hasClinicalAccess = canViewPatients || canViewAppointments || canViewAdmissions || canViewEncounters;
-    const hasServicesAccess = canViewPharmacy || canViewLaboratory || canViewBilling || canViewInventory;
-    const hasAdminAccess = canViewUsers || canViewRoles;
-    // Insights only has one item, so canViewReports alone already covers it
+    const canViewRoles = useHasAccess({
+        permissions: [PERMISSIONS.ROLES_VIEW],
+    });
 
-    // logout
+    const canViewInventory = useHasAccess({
+        permissions: [PERMISSIONS.INVENTORY_ITEMS_VIEW],
+    });
+
+    const canViewReports = useHasAccess({
+        permissions: [PERMISSIONS.REPORTS_VIEW],
+    });
+
+    const canViewEncounters = useHasAccess({
+        permissions: [PERMISSIONS.ENCOUNTERS_VIEW],
+    });
+
+    // Authentication
     const logoutMutation = useLogout();
-
-    // fetching the user name 
     const user = useAuthStore((state) => state.user);
 
-
+    // Current route title from route handles
     const matches = useMatches();
+
     const currentTitle = matches
-        .filter((m) => m.handle && typeof m.handle === "object" && "title" in m.handle)
+        .filter(
+            (match) =>
+                match.handle &&
+                typeof match.handle === "object" &&
+                "title" in match.handle,
+        )
         .at(-1)?.handle as { title: string } | undefined;
+
+    const pageTitle = currentTitle?.title ?? "Dashboard";
+
+    const navigationGroups: NavigationGroup[] = [
+        {
+            label: "Workspace",
+            items: [
+                {
+                    title: "Dashboard",
+                    url: "/dashboard",
+                    icon: LayoutDashboard,
+                    visible: true,
+                },
+            ],
+        },
+        {
+            label: "Clinical care",
+            items: [
+                {
+                    title: "Patients",
+                    url: "/patients",
+                    icon: UserRound,
+                    visible: canViewPatients,
+                },
+                {
+                    title: "Appointments",
+                    url: "/appointments",
+                    icon: CalendarDays,
+                    visible: canViewAppointments,
+                },
+                {
+                    title: "Admissions",
+                    url: "/admissions",
+                    icon: Bed,
+                    visible: canViewAdmissions,
+                },
+                {
+                    title: "Encounters",
+                    url: "/encounters",
+                    icon: Stethoscope,
+                    visible: canViewEncounters,
+                },
+            ],
+        },
+        {
+            label: "Hospital services",
+            items: [
+                {
+                    title: "Pharmacy",
+                    url: "/pharmacy",
+                    icon: Pill,
+                    visible: canViewPharmacy,
+                },
+                {
+                    title: "Laboratory",
+                    url: "/laboratory",
+                    icon: FlaskConical,
+                    visible: canViewLaboratory,
+                },
+                {
+                    title: "Billing",
+                    url: "/billing",
+                    icon: Receipt,
+                    visible: canViewBilling,
+                },
+                {
+                    title: "Inventory",
+                    url: "/inventory",
+                    icon: Package,
+                    visible: canViewInventory,
+                },
+            ],
+        },
+        {
+            label: "Insights",
+            items: [
+                {
+                    title: "Reports",
+                    url: "/reports",
+                    icon: BarChart3,
+                    visible: canViewReports,
+                },
+            ],
+        },
+        {
+            label: "Administration",
+            items: [
+                {
+                    title: "Users",
+                    url: "/users",
+                    icon: UsersRound,
+                    visible: canViewUsers,
+                },
+                {
+                    title: "Roles & permissions",
+                    url: "/roles",
+                    icon: ShieldCheck,
+                    visible: canViewRoles,
+                },
+            ],
+        },
+    ];
 
     return (
         <SidebarProvider>
-            <Sidebar>
-                {/* Logo / hospital name */}
-                <SidebarHeader>
-                    <div className="px-2 py-2">
-                        <span className="font-semibold tracking-wide">
-                        EMR
-                        </span>
+            <Sidebar
+                variant="sidebar"
+            >
+                {/* Brand */}
+                <SidebarHeader className="px-4 py-5">
+                    <div className="flex items-center gap-3 px-1">
+                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl shadow-lg shadow-emerald-950/20">
+                            <Activity size={23} strokeWidth={2.5} />
+                        </div>
                     </div>
                 </SidebarHeader>
 
                 {/* Navigation */}
-                <SidebarContent>
+                <SidebarContent className="px-3 py-4">
+                    {navigationGroups.map((group) => {
+                        const visibleItems = group.items.filter(
+                            (item) => item.visible,
+                        );
 
-                    {/* Overview */}
-                    <SidebarGroup>
-                        <SidebarGroupLabel className="font-bold">Overview</SidebarGroupLabel>
+                        if (visibleItems.length === 0) return null;
 
-                        <SidebarMenu>
+                        return (
+                            <SidebarGroup key={group.label} className="mb-2 p-0">
+                                <SidebarGroupLabel className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em]">
+                                    {group.label}
+                                </SidebarGroupLabel>
 
-                            {/* dashboard */}
-                            <SidebarMenuItem>
-                                <NavLink to="/dashboard">
-                                    {({ isActive }) => (
-                                        <SidebarMenuButton isActive={isActive}>
-                                            <LayoutDashboard />
-                                            <span>Dashboard</span>
-                                        </SidebarMenuButton>
-                                    )}
-                                </NavLink>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroup>
+                                <SidebarMenu className="gap-1">
+                                    {visibleItems.map((item) => {
+                                        const Icon = item.icon;
 
-                    {/* Clinicals: patients, admissions, appointments, encounters */}
-                    {hasClinicalAccess && (
-                        <SidebarGroup>
-                            <SidebarGroupLabel className="font-bold">Clinical</SidebarGroupLabel>
+                                        return (
+                                            <SidebarMenuItem key={item.url}>
+                                                <NavLink
+                                                    to={item.url}
+                                                    end={item.url === "/dashboard"}
+                                                    className="block"
+                                                >
+                                                    {({ isActive }) => (
+                                                        <SidebarMenuButton
+                                                            isActive={isActive}
+                                                            tooltip={item.title}
+                                                            className={[
+                                                                "h-10 rounded-xl px-3 transition-all duration-200",
+                                                            ].join(" ")}
+                                                        >
+                                                            <Icon
+                                                                size={18}
+                                                                strokeWidth={
+                                                                    isActive ? 2.3 : 1.8
+                                                                }
+                                                            />
+                                                            <span className="truncate">
+                                                                {item.title}
+                                                            </span>
 
-                            <SidebarMenu>
-
-                                {/* Patients */}
-                                {canViewPatients && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/patients">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <UserRound />
-                                                    <span>Patients</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* Appointments */}
-                                {canViewAppointments && (
-                                    <SidebarMenuItem>
-                                        {/* Appointments */}
-                                        <NavLink to="/appointments">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <CalendarDays />
-                                                    <span>Appointments</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-                                
-                                {/* Admissions */}
-                                {canViewAdmissions && (
-                                    <SidebarMenuItem> 
-                                        <NavLink to="/admissions">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <Bed />
-                                                    <span>Admissions</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* encounters */}
-                                {canViewEncounters && (
-                                    <SidebarMenuItem> 
-                                        <NavLink to="/encounters">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <Stethoscope />
-                                                    <span>Encounters</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                            </SidebarMenu>
-                        </SidebarGroup>
-                    )}
-
-                    {/* Services: billings, laboratory, pharmacy, inventory */}
-                    {hasServicesAccess && (
-                        <SidebarGroup>
-                            <SidebarGroupLabel className="font-bold">Services</SidebarGroupLabel>
-
-                            <SidebarMenu>
-
-                                {/* Pharmacy */}
-                                {canViewPharmacy && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/pharmacy">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <Pill />
-                                                    <span>Pharmacy</span>
-                                                </SidebarMenuButton>
-                                            )}    
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* Laboratory */}
-                                {canViewLaboratory && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/laboratory">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <FlaskConical />
-                                                    <span>Laboratory</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* Billing */}
-                                {canViewBilling && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/billing">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <Receipt />
-                                                    <span>Billing</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* inventory */}
-                                {canViewInventory && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/inventory">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <Package />
-                                                    <span>Inventory</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>  
-                                )}
-                                
-                            </SidebarMenu>   
-                        </SidebarGroup>
-                    )}
-
-                    {/* Insights: reports */}
-                    {canViewReports && (
-                        <SidebarGroup>
-                            <SidebarGroupLabel className="font-bold">Insights</SidebarGroupLabel>
-
-                            <SidebarMenu>
-
-                                {/* reports */}
-                                    <SidebarMenuItem>
-                                        <NavLink to="/reports"> 
-                                            {({ isActive }) => (     
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <BarChart3 />
-                                                    <span>Reports</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                            </SidebarMenu>
-                        </SidebarGroup>
-                    )}
-
-                    {/* Administration: users, roles */}
-                    {hasAdminAccess && (
-                        <SidebarGroup>
-                            <SidebarGroupLabel className="font-bold">Administration</SidebarGroupLabel>
-                            
-                            <SidebarMenu>
-
-                                {/* users */}
-                                {canViewUsers && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/users">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <UsersRound />
-                                                    <span>Users</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                                {/* roles */}
-                                {canViewRoles && (
-                                    <SidebarMenuItem>
-                                        <NavLink to="/roles">
-                                            {({ isActive }) => (
-                                                <SidebarMenuButton isActive={isActive}>
-                                                    <ShieldCheck />
-                                                    <span>Roles</span>
-                                                </SidebarMenuButton>
-                                            )}
-                                        </NavLink>
-                                    </SidebarMenuItem>
-                                )}
-
-                            </SidebarMenu>
-                        </SidebarGroup>
-                    )}
+                                                            {isActive && (
+                                                                <ChevronRight
+                                                                    size={15}
+                                                                    className="ml-auto"
+                                                                />
+                                                            )}
+                                                        </SidebarMenuButton>
+                                                    )}
+                                                </NavLink>
+                                            </SidebarMenuItem>
+                                        );
+                                    })}
+                                </SidebarMenu>
+                            </SidebarGroup>
+                        );
+                    })}
                 </SidebarContent>
 
-                {/* Bottom */}
-                <SidebarFooter>
+                {/* Sidebar footer */}
+                <SidebarFooter className="p-3">
+
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton onClick ={() => logoutMutation.mutate()}>
-                                <LogOut />
-                                <span>Logout</span>
+                            <SidebarMenuButton
+                                disabled={logoutMutation.isPending}
+                                onClick={() => logoutMutation.mutate()}
+                                className="h-10 rounded-xl px-3 transition-colors bg-red-500/40 text-red-600 hover:bg-red-500/60 text-red-800"
+                            >
+                                {logoutMutation.isPending ? (
+                                    <LoaderCircle
+                                        size={18}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <LogOut size={18} />
+                                )}
+
+                                <span>
+                                    {logoutMutation.isPending
+                                        ? "Signing out..."
+                                        : "Sign out"}
+                                </span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarFooter>
-
             </Sidebar>
-            <SidebarInset className="flex flex-1 flex-col">
-                <header className="sticky top-0 z-50 flex items-center justify-between p-4 bg-background">
-                    <div className="flex items-center gap-2">
-                        <SidebarTrigger />
-                        <span className="font-semibold tracking-wide">
-                            {currentTitle?.title ?? "EMR"}
-                        </span>
+
+            {/* Main application */}
+            <SidebarInset className="min-w-0 bg-slate-50">
+                {/* Sticky application header */}
+                <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 px-4 backdrop-blur-md sm:px-6">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <SidebarTrigger className="shrink-0 rounded-lg" />
+
+                        <div className="h-6 w-px shrink-0 bg-slate-200" />
+
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
+                                {pageTitle}
+                            </p>
+                        </div>
                     </div>
 
-                    
-                    <div className="flex min-w-0 items-center justify-end gap-4">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-4">
 
-                        <NotificationBell />
+                        <div className="flex items-center justify-center">
+                            <NotificationBell />
+                        </div>
 
                         {user && (
-                            <div className="flex shrink-0 items-center gap-2">
-                                <div className="flex size-9 items-center justify-center rounded-full border border-border bg-muted text-sm font-semibold text-foreground">
-                                    {user.username.charAt(0).toUpperCase()}
+                            <div className="flex min-w-0 items-center gap-2 border-l border-slate-200 pl-3 sm:pl-4">
+                                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white ring-2 ring-slate-100">
+                                    {getInitials(user.username) || "U"}
                                 </div>
 
-                                <span className="max-w-36 truncate text-sm font-medium">
+                                <span className="hidden max-w-32 truncate text-sm font-medium text-slate-700 md:block">
                                     {user.username}
                                 </span>
                             </div>
@@ -350,8 +376,11 @@ export default function AppLayout() {
                     </div>
                 </header>
 
-                <main className="flex-1 p-6">
-                    <Outlet />
+                {/* Route content */}
+                <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+                    <div className="mx-auto w-full max-w-[1800px]">
+                        <Outlet />
+                    </div>
                 </main>
             </SidebarInset>
         </SidebarProvider>

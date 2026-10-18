@@ -11,7 +11,7 @@ export function useInventoryItem(id: number, options?: { enabled?: boolean }) {
   });
 }
 
-export function useInventoryItems(params?: { page?: number; limit?: number }) {
+export function useInventoryItems(params?: { category?: string; low_stock?: boolean; page?: number; limit?: number }) {
     return useQuery({
         queryKey: inventoryKeys.itemsList(params),
         queryFn: () => inventoryApi.listItems(params),
