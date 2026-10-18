@@ -10,7 +10,7 @@ export const inventoryKeys = {
 
     items: () => [...inventoryKeys.all, "items"] as const,
     item: (id: number) => [...inventoryKeys.items(), "detail", id] as const,
-    itemsList: (params?: { page?: number; limit?: number }) =>
+    itemsList: (params?: {category?: string; low_stock?: boolean; page?: number; limit?: number }) =>
         [...inventoryKeys.items(), "list", params] as const,
 
     movements: () => [...inventoryKeys.all, "movements"] as const,
