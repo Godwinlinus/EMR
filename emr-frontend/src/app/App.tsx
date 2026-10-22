@@ -20,8 +20,10 @@ import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
 import AppointmentsListPage from "@/features/appointments/pages/AppointmentsListPage";
 import UserListPage from "@/features/users/pages/UsersListPage";
 import CreateUserDialogue from "@/features/users/pages/CreateUserDialogue";
+import CreateEncounterPage from "@/features/encounters/pages/CreateEcounter";
 // import BillingPage from "@/features/billing/pages/BillingPage";
 import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
+import EncounterListPage from "@/features/encounters/pages/EncounterListPage";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -62,6 +64,20 @@ const router = createBrowserRouter([
                         element: <RequirePermission permissions={[PERMISSIONS.ADMISSIONS_VIEW]} />,
                         children: [
                             { path: "/admissions", element: <AdmissionsListPage />, handle: { title: "Admissions" } },
+                        ],
+                    },
+
+                    // Permission-gated: encounters
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.ENCOUNTERS_VIEW]} />,
+                        children: [
+                            { path: "/encounters", element: <EncounterListPage />, handle: { title: "Encounters" } },
+                            {
+                                element: <RequirePermission permissions={[PERMISSIONS.ENCOUNTERS_CREATE]} />,
+                                children: [
+                                    { path: "/encounters/new", element: <CreateEncounterPage />, handle: { title: "Create encounter"} },
+                                ]
+                            }
                         ],
                     },
 

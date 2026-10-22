@@ -44,6 +44,9 @@ export function useCreateLabOrder() {
             queryClient.invalidateQueries({
                 queryKey: laboratoryKeys.ordersByEncounter(variables.encounter_id),
                 });
+            queryClient.invalidateQueries({ 
+                queryKey: laboratoryKeys.orders() 
+                });
             },
         });
 }
@@ -90,6 +93,10 @@ export function useCreateLabResult() {
 
             queryClient.invalidateQueries({
                 queryKey: laboratoryKeys.order(variables.lab_order_id),
+            });
+
+            queryClient.invalidateQueries({ 
+                queryKey: laboratoryKeys.orders() 
             });
         },
     });
