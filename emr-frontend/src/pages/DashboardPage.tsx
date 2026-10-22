@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
     Activity,
-    ArrowRight,
     CalendarDays,
     Clock3,
     Search,
     ShieldCheck,
     Stethoscope,
-    Users,
+    ArrowUpRight,
+    CalendarPlus,
+    UserRoundPlus,
+    ClipboardList,
+    ClipboardPlus,
 } from "lucide-react";
 
 import { CalendarWithPresets } from "@/components/components/calendar";
@@ -18,6 +21,19 @@ import PatientSearch from "@/features/patients/components/Search";
 import { useHasAccess } from "@/hooks/useHasAccess";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useUser } from "@/features/users";
+
+type QuickItem = {
+    title: string;
+    description: string;
+    url: string;
+    icon: React.ElementType;
+    visible: boolean;
+};
+
+type QuickTask = {
+    label: string;
+    items: QuickItem[];
+};
 
 function DashboardCard({
     title,
@@ -34,7 +50,7 @@ function DashboardCard({
 }) {
     return (
         <section
-            className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 ${className}`}
+            className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 ${className}`}
         >
             {title && (
                 <div className="mb-5 flex items-start gap-3">
@@ -93,6 +109,22 @@ export default function DashboardPage() {
         permissions: [PERMISSIONS.PATIENTS_VIEW],
     });
 
+    const canCreatePatients = useHasAccess({
+        permissions: [PERMISSIONS.PATIENTS_CREATE],
+    });
+
+    const canViewAppointments = useHasAccess({
+        permissions: [PERMISSIONS.APPOINTMENTS_VIEW],
+    });
+
+    const canCreateEncounter = useHasAccess({
+        permissions: [PERMISSIONS.ENCOUNTERS_CREATE]
+    })
+    
+    const canUpdateEncounter = useHasAccess({
+        permissions: [PERMISSIONS.ENCOUNTERS_UPDATE]
+    })
+
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
@@ -123,14 +155,65 @@ export default function DashboardPage() {
 
     const lastLogin = formatLastLogin(profile?.last_login_at);
 
+    const quickTasks: QuickTask[] = [
+        {
+            label: "Appointments",
+            items: [
+                {
+                    title: "Appointments",
+                    description: "View and manage appointments",
+                    url: "/appointments",
+                    icon: CalendarPlus,
+                    visible: canViewAppointments,
+                },
+            ],
+        },
+        {
+            label: "Patient registration",
+            items: [
+                {
+                    title: "Register patient",
+                    description: "Create a new patient record",
+                    url: "/patients/new",
+                    icon: UserRoundPlus,
+                    visible: canCreatePatients,
+                },
+            ],
+        },
+        {
+            label: "awaiting review",
+            items: [
+                {
+                    title: "Awaiting review",
+                    description: "awaiting review",
+                    url: "/encounters",
+                    icon: ClipboardList,
+                    visible: canUpdateEncounter,
+                },
+            ],
+        },
+        {
+            label: "New encounter",
+            items: [
+                {
+                    title: "New encounter",
+                    description: "New Encounter",
+                    url: "/encounters/new",
+                    icon: ClipboardPlus,
+                    visible: canCreateEncounter,
+                },
+            ],
+        },
+    ];
+
     return (
         <main className="min-h-full w-full bg-slate-50/80 p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-[1600px] space-y-6">
-                {/* Welcome hero */}
+                {/* Welcome section */}
                 <section className="relative isolate overflow-hidden rounded-3xl bg-foreground px-6 py-8 text-white shadow-sm sm:px-8 sm:py-10">
-                    
+                    <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-white/[0.04] blur-3xl" />
 
-                    <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="relative flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
                         <div className="min-w-0">
 
                             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl">
@@ -138,8 +221,7 @@ export default function DashboardPage() {
                             </h1>
 
                             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
-                                Your workspace is ready. Keep patient care,
-                                clinical workflows, and daily tasks moving.
+                                Your workspace is ready.
                             </p>
 
                             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-300">
@@ -173,7 +255,7 @@ export default function DashboardPage() {
 
                             <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
                                 <Activity size={14} />
-                                Clock updates every second
+                                Live local clock
                             </div>
                         </div>
                     </div>
@@ -181,51 +263,72 @@ export default function DashboardPage() {
 
                 {/* Quick access */}
                 <section>
-                    <div className="mb-3">
+                    <div className="mb-4">
                         <h2 className="text-base font-semibold text-slate-900">
                             Quick access
                         </h2>
+
                         <p className="mt-1 text-sm text-slate-500">
                             Jump straight into your daily workflow.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {canViewPatients && (
-                            <button
-                                type="button"
-                                onClick={() => navigate("/patients")}
-                                className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                            >
-                                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100">
-                                    <Users size={22} />
-                                </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {quickTasks.flatMap((group) =>
+                            group.items
+                                .filter((item) => item.visible)
+                                .map((item) => {
+                                    const Icon = item.icon;
 
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-slate-900">
-                                        Patient records
-                                    </p>
-                                    <p className="mt-1 text-sm text-slate-500">
-                                        Access and search patient records
-                                    </p>
-                                </div>
+                                    return (
+                                        <NavLink
+                                            key={item.url}
+                                            to={item.url}
+                                            className="group flex min-w-0 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                        >
+                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100">
+                                                <Icon size={22} />
+                                            </div>
 
-                                <ArrowRight
-                                    size={18}
-                                    className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-emerald-700"
-                                />
-                            </button>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="font-semibold text-slate-900">
+                                                    {item.title}
+                                                </p>
+
+                                                <p className="mt-1 text-sm text-slate-500">
+                                                    {item.description}
+                                                </p>
+                                            </div>
+
+                                            <ArrowUpRight
+                                                size={18}
+                                                className="shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-700"
+                                            />
+                                        </NavLink>
+                                    );
+                                }),
                         )}
+                    </div>
+                </section>
 
+                {/* Main dashboard */}
+                <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+                    <div className="min-w-0 space-y-6 xl:col-span-2">
+                        {/* Patient search */}
                         {canViewPatients && (
-                            <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start">
                                 <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                                     <Search size={22} />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="mb-2 font-semibold text-slate-900">
+                                    <h2 className="mb-1 font-semibold text-slate-900">
                                         Find a patient
+                                    </h2>
+
+                                    <p className="mb-3 text-sm text-slate-500">
+                                        Search existing patient records by the
+                                        available search fields.
                                     </p>
 
                                     <PatientSearch
@@ -235,15 +338,10 @@ export default function DashboardPage() {
                                         }
                                     />
                                 </div>
-                            </div>
+                            </section>
                         )}
-                    </div>
-                </section>
 
-                {/* Main dashboard grid */}
-                <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-                    <div className="space-y-6 xl:col-span-2">
-                        {/* Profile / session info */}
+                        {/* User profile */}
                         <DashboardCard
                             title="Your workspace"
                             description="A quick overview of your current session."
@@ -263,6 +361,7 @@ export default function DashboardPage() {
                                     <p className="truncate font-semibold text-slate-900">
                                         {fullName}
                                     </p>
+
                                     <p className="mt-1 text-sm text-slate-500">
                                         {user?.username
                                             ? `@${user.username}`
@@ -300,32 +399,6 @@ export default function DashboardPage() {
                                     </p>
                                 </div>
                             </div>
-                        </DashboardCard>
-
-                        {/* Informational panel, not fake analytics */}
-                        <DashboardCard
-                            title="Care, coordinated"
-                            description="Keep your clinical workflow organized."
-                            icon={Activity}
-                            className="border-emerald-100 bg-gradient-to-br from-white to-emerald-50/50"
-                        >
-                            <p className="max-w-2xl text-sm leading-6 text-slate-600">
-                                Use patient records to review available
-                                information and keep clinical activities
-                                organized. Your available features depend on
-                                your assigned permissions.
-                            </p>
-
-                            {canViewPatients && (
-                                <button
-                                    type="button"
-                                    onClick={() => navigate("/patients")}
-                                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800"
-                                >
-                                    Open patient records
-                                    <ArrowRight size={16} />
-                                </button>
-                            )}
                         </DashboardCard>
                     </div>
 

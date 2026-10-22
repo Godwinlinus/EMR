@@ -13,7 +13,7 @@ export function useLabOrder(id: number, options?: { enabled?: boolean }) {
     });
 }
 
-export function useLabOrdersByPatient(
+export function useLabOrdersByPatients(
         patientId: number,
         params?: { page?: number; limit?: number },
         options?: { enabled?: boolean }
@@ -37,7 +37,7 @@ export function useLabOrdersByEncounter(
 }
 
 // results 
-export function useLabResultsByPatient(
+export function useLabResultsByPatients(
         patientId: number,
         params?: { page?: number; limit?: number },
         options?: { enabled?: boolean }
