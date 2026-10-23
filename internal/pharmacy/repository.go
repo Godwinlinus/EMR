@@ -63,6 +63,32 @@ func (r *Repository) ListByPatient(ctx context.Context, patientID uint64, limit,
 	return list, total, nil
 }
 
+// ListAll powers the pharmacist dashboard: every prescription across all
+// patients, optionally filtered by status, for the dispensing worklist.
+func (r *Repository) ListAll(ctx context.Context, status *Status, limit, offset int) ([]Prescription, int64, error) {
+	where := ""
+	args := []interface{}{}
+	if status != nil {
+		where = `WHERE status = ?`
+		args = append(args, *status)
+	}
+
+	var total int64
+	countArgs := append([]interface{}{}, args...)
+	if err := r.db.GetContext(ctx, &total, `SELECT COUNT(*) FROM prescriptions `+where, countArgs...); err != nil {
+		return nil, 0, apperrors.Database("failed to count prescriptions", err)
+	}
+
+	var list []Prescription
+	listArgs := append(append([]interface{}{}, args...), limit, offset)
+	err := r.db.SelectContext(ctx, &list,
+		`SELECT * FROM prescriptions `+where+` ORDER BY created_at DESC LIMIT ? OFFSET ?`, listArgs...)
+	if err != nil {
+		return nil, 0, apperrors.Database("failed to list prescriptions", err)
+	}
+	return list, total, nil
+}
+
 func (r *Repository) ListByEncounter(ctx context.Context, encounterID uint64) ([]Prescription, error) {
 	var list []Prescription
 	err := r.db.SelectContext(ctx, &list,

@@ -69,6 +69,10 @@ func (s *Service) ListByPatient(ctx context.Context, patientID uint64, limit, of
 	return s.repo.ListByPatient(ctx, patientID, limit, offset)
 }
 
+func (s *Service) ListAll(ctx context.Context, status *Status, limit, offset int) ([]Prescription, int64, error) {
+	return s.repo.ListAll(ctx, status, limit, offset)
+}
+
 func (s *Service) ListByEncounter(ctx context.Context, encounterID uint64) ([]Prescription, error) {
 	return s.repo.ListByEncounter(ctx, encounterID)
 }

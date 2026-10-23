@@ -17,6 +17,7 @@ func RegisterRoutes(router fiber.Router, h *Handler, jwtSecret string) {
 
 	orders := router.Group("/lab-orders", auth)
 	orders.Post("/", middleware.RequirePermission("lab.orders.create"), h.CreateOrder)
+	orders.Get("/", ordersView, h.ListOrders)
 	orders.Get("/:id", ordersView, h.GetOrder)
 	orders.Patch("/:id/status", middleware.RequirePermission("lab.orders.update"), h.SetOrderStatus)
 	orders.Get("/:orderId/results", resultsView, h.ListResultsByOrder)
