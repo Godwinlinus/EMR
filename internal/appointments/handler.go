@@ -75,6 +75,29 @@ func (h *Handler) ListByPatient(c *fiber.Ctx) error {
 	})
 }
 
+func (h *Handler) ListAll(c *fiber.Ctx) error {
+	var status *Status
+	if s := c.Query("status"); s != "" {
+		st := Status(s)
+		status = &st
+	}
+
+	p := pagination.FromQuery(c)
+	list, total, err := h.service.ListAll(c.Context(), status, p.Limit, p.Offset)
+	if err != nil {
+		return err
+	}
+
+	out := make([]Response, 0, len(list))
+	for i := range list {
+		out = append(out, ToResponse(&list[i]))
+	}
+
+	return response.Paginated(c, "Appointments retrieved successfully", out, response.Meta{
+		Page: p.Page, Limit: p.Limit, Total: total, TotalPages: pagination.TotalPages(total, p.Limit),
+	})
+}
+
 func (h *Handler) ListByProvider(c *fiber.Ctx) error {
 	providerID, err := parseID(c, "providerId")
 	if err != nil {

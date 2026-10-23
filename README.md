@@ -254,6 +254,7 @@ PATCH /allergies/:id/archive                                   archive
 ### Appointments — `appointments.view` / `.create` / `.update` / `.cancel`
 
 ```
+GET   /appointments?status=&page=&limit=                       view    paginated, all patients/providers
 GET   /patients/:patientId/appointments?page=&limit=          view    paginated
 GET   /providers/:providerId/appointments?date=YYYY-MM-DD     view    defaults to today
 POST  /appointments                                             create

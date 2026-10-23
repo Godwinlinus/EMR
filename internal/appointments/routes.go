@@ -15,6 +15,7 @@ func RegisterRoutes(router fiber.Router, h *Handler, jwtSecret string) {
 
 	g := router.Group("/appointments", auth)
 	g.Post("/", middleware.RequirePermission("appointments.create"), h.Create)
+	g.Get("/", view, h.ListAll)
 	g.Get("/:id", view, h.Get)
 	g.Patch("/:id/status", middleware.RequirePermission("appointments.update"), h.SetStatus)
 	g.Patch("/:id/reschedule", middleware.RequirePermission("appointments.update"), h.Reschedule)
