@@ -16,6 +16,7 @@ func RegisterRoutes(router fiber.Router, h *Handler, jwtSecret string) {
 
 	invoices := router.Group("/invoices", auth)
 	invoices.Post("/", middleware.RequirePermission("billing.invoice.create"), h.CreateInvoice)
+	invoices.Get("/", invoiceView, h.ListAllInvoices)
 	invoices.Get("/:id", invoiceView, h.GetInvoice)
 	invoices.Get("/:id/items", invoiceView, h.ListItemsByInvoice)
 	invoices.Get("/:id/payments", paymentView, h.ListPaymentsByInvoice)

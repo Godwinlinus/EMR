@@ -136,8 +136,8 @@ User response: `{ id, username, email, full_name, phone, status, roles, last_log
 ### Roles — `roles.view`
 
 ```
-GET /roles          -> [{ id, name, description, created_at }]
-GET /permissions     -> [{ id, name, description, created_at }]
+GET /roles          -> [{ id, name, description, created_at, updated_at }]
+GET /permissions     -> [{ id, name, description, created_at, updated_at }]
 ```
 
 ### Patients — `patients.view` / `.create` / `.update` / `.archive`
@@ -254,6 +254,7 @@ PATCH /allergies/:id/archive                                   archive
 ### Appointments — `appointments.view` / `.create` / `.update` / `.cancel`
 
 ```
+GET   /appointments?status=&page=&limit=                       view    paginated, all patients/providers
 GET   /patients/:patientId/appointments?page=&limit=          view    paginated
 GET   /providers/:providerId/appointments?date=YYYY-MM-DD     view    defaults to today
 POST  /appointments                                             create
@@ -277,6 +278,7 @@ bookings for the same slot cannot both succeed. Returns `409` on conflict.
 POST  /lab-orders                                                create
   { patient_id, encounter_id, provider_id, test_name, test_code, priority: routine|urgent, notes }
 GET   /lab-orders/:id                                              view
+GET   /lab-orders?status=&page=&limit=                             view    paginated, all patients
 GET   /patients/:patientId/lab-orders?page=&limit=                 view    paginated
 GET   /encounters/:encounterId/lab-orders                          view
 PATCH /lab-orders/:id/status                                        update
@@ -298,6 +300,7 @@ same transaction — an order only reaches `completed` this way, never through
 POST  /prescriptions                                                create
   { patient_id, encounter_id, provider_id, medication_name, dosage, frequency, duration, route, quantity, instructions }
 GET   /prescriptions/:id                                             view
+GET   /prescriptions?status=&page=&limit=                            view    paginated, all patients
 GET   /patients/:patientId/prescriptions?page=&limit=                view    paginated
 GET   /encounters/:encounterId/prescriptions                         view
 PATCH /prescriptions/:id/dispense                                     dispense
@@ -316,6 +319,7 @@ POST  /invoices                                                      create
   { patient_id, encounter_id, notes, items: [{ description, quantity, unit_price }] }
 GET   /invoices/:id                                                   view
 GET   /invoices/:id/items                                             view
+GET   /invoices?status=&page=&limit=                                  view    paginated, all patients
 GET   /patients/:patientId/invoices?page=&limit=                      view    paginated
 PATCH /invoices/:id/cancel                                             cancel
   { reason }

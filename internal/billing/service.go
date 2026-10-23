@@ -61,6 +61,10 @@ func (s *Service) ListInvoicesByPatient(ctx context.Context, patientID uint64, l
 	return s.repo.ListByPatient(ctx, patientID, limit, offset)
 }
 
+func (s *Service) ListAllInvoices(ctx context.Context, status *InvoiceStatus, limit, offset int) ([]Invoice, int64, error) {
+	return s.repo.ListAll(ctx, status, limit, offset)
+}
+
 func (s *Service) ListItemsByInvoice(ctx context.Context, invoiceID uint64) ([]InvoiceItem, error) {
 	return s.repo.ListItemsByInvoice(ctx, invoiceID)
 }

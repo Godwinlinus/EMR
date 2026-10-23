@@ -91,6 +91,32 @@ func (r *Repository) ListByPatient(ctx context.Context, patientID uint64, limit,
 	return list, total, nil
 }
 
+// ListAll powers the cashier/billing dashboard: every invoice across all
+// patients, optionally filtered by status.
+func (r *Repository) ListAll(ctx context.Context, status *InvoiceStatus, limit, offset int) ([]Invoice, int64, error) {
+	where := ""
+	args := []interface{}{}
+	if status != nil {
+		where = `WHERE status = ?`
+		args = append(args, *status)
+	}
+
+	var total int64
+	countArgs := append([]interface{}{}, args...)
+	if err := r.db.GetContext(ctx, &total, `SELECT COUNT(*) FROM invoices `+where, countArgs...); err != nil {
+		return nil, 0, apperrors.Database("failed to count invoices", err)
+	}
+
+	var list []Invoice
+	listArgs := append(append([]interface{}{}, args...), limit, offset)
+	err := r.db.SelectContext(ctx, &list,
+		`SELECT * FROM invoices `+where+` ORDER BY created_at DESC LIMIT ? OFFSET ?`, listArgs...)
+	if err != nil {
+		return nil, 0, apperrors.Database("failed to list invoices", err)
+	}
+	return list, total, nil
+}
+
 func (r *Repository) ListItemsByInvoice(ctx context.Context, invoiceID uint64) ([]InvoiceItem, error) {
 	var list []InvoiceItem
 	err := r.db.SelectContext(ctx, &list,

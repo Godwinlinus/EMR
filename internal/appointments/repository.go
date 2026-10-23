@@ -109,6 +109,32 @@ func (r *Repository) ListByPatient(ctx context.Context, patientID uint64, limit,
 	return list, total, nil
 }
 
+// ListAll powers the front-desk/dashboard view: every appointment across
+// all patients and providers, optionally filtered by status.
+func (r *Repository) ListAll(ctx context.Context, status *Status, limit, offset int) ([]Appointment, int64, error) {
+	where := ""
+	args := []interface{}{}
+	if status != nil {
+		where = `WHERE status = ?`
+		args = append(args, *status)
+	}
+
+	var total int64
+	countArgs := append([]interface{}{}, args...)
+	if err := r.db.GetContext(ctx, &total, `SELECT COUNT(*) FROM appointments `+where, countArgs...); err != nil {
+		return nil, 0, apperrors.Database("failed to count appointments", err)
+	}
+
+	var list []Appointment
+	listArgs := append(append([]interface{}{}, args...), limit, offset)
+	err := r.db.SelectContext(ctx, &list,
+		`SELECT * FROM appointments `+where+` ORDER BY scheduled_start DESC LIMIT ? OFFSET ?`, listArgs...)
+	if err != nil {
+		return nil, 0, apperrors.Database("failed to list appointments", err)
+	}
+	return list, total, nil
+}
+
 // ListByProvider powers the doctor-schedule / queue view for a single day.
 func (r *Repository) ListByProvider(ctx context.Context, providerID uint64, day time.Time) ([]Appointment, error) {
 	start := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, day.Location())

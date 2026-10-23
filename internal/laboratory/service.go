@@ -60,6 +60,10 @@ func (s *Service) ListOrdersByPatient(ctx context.Context, patientID uint64, lim
 	return s.repo.ListOrdersByPatient(ctx, patientID, limit, offset)
 }
 
+func (s *Service) ListOrders(ctx context.Context, status *OrderStatus, limit, offset int) ([]Order, int64, error) {
+	return s.repo.ListOrders(ctx, status, limit, offset)
+}
+
 func (s *Service) ListOrdersByEncounter(ctx context.Context, encounterID uint64) ([]Order, error) {
 	return s.repo.ListOrdersByEncounter(ctx, encounterID)
 }

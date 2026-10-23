@@ -15,6 +15,7 @@ func RegisterRoutes(router fiber.Router, h *Handler, jwtSecret string) {
 
 	g := router.Group("/prescriptions", auth)
 	g.Post("/", middleware.RequirePermission("pharmacy.prescriptions.create"), h.Create)
+	g.Get("/", view, h.ListAll)
 	g.Get("/:id", view, h.Get)
 	g.Patch("/:id/dispense", middleware.RequirePermission("pharmacy.prescriptions.dispense"), h.Dispense)
 	g.Patch("/:id/cancel", middleware.RequirePermission("pharmacy.prescriptions.cancel"), h.Cancel)

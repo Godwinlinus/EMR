@@ -62,6 +62,32 @@ func (r *Repository) ListOrdersByPatient(ctx context.Context, patientID uint64, 
 	return list, total, nil
 }
 
+// ListOrders powers the lab dashboard: every order across all patients,
+// optionally filtered by status, for the lab tech's worklist.
+func (r *Repository) ListOrders(ctx context.Context, status *OrderStatus, limit, offset int) ([]Order, int64, error) {
+	where := ""
+	args := []interface{}{}
+	if status != nil {
+		where = `WHERE status = ?`
+		args = append(args, *status)
+	}
+
+	var total int64
+	countArgs := append([]interface{}{}, args...)
+	if err := r.db.GetContext(ctx, &total, `SELECT COUNT(*) FROM lab_orders `+where, countArgs...); err != nil {
+		return nil, 0, apperrors.Database("failed to count lab orders", err)
+	}
+
+	var list []Order
+	listArgs := append(append([]interface{}{}, args...), limit, offset)
+	err := r.db.SelectContext(ctx, &list,
+		`SELECT * FROM lab_orders `+where+` ORDER BY created_at DESC LIMIT ? OFFSET ?`, listArgs...)
+	if err != nil {
+		return nil, 0, apperrors.Database("failed to list lab orders", err)
+	}
+	return list, total, nil
+}
+
 func (r *Repository) ListOrdersByEncounter(ctx context.Context, encounterID uint64) ([]Order, error) {
 	var list []Order
 	err := r.db.SelectContext(ctx, &list,
