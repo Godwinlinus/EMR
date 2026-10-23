@@ -136,8 +136,8 @@ User response: `{ id, username, email, full_name, phone, status, roles, last_log
 ### Roles — `roles.view`
 
 ```
-GET /roles          -> [{ id, name, description, created_at }]
-GET /permissions     -> [{ id, name, description, created_at }]
+GET /roles          -> [{ id, name, description, created_at, updated_at }]
+GET /permissions     -> [{ id, name, description, created_at, updated_at }]
 ```
 
 ### Patients — `patients.view` / `.create` / `.update` / `.archive`
