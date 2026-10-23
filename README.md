@@ -319,6 +319,7 @@ POST  /invoices                                                      create
   { patient_id, encounter_id, notes, items: [{ description, quantity, unit_price }] }
 GET   /invoices/:id                                                   view
 GET   /invoices/:id/items                                             view
+GET   /invoices?status=&page=&limit=                                  view    paginated, all patients
 GET   /patients/:patientId/invoices?page=&limit=                      view    paginated
 PATCH /invoices/:id/cancel                                             cancel
   { reason }

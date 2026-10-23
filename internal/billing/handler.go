@@ -74,6 +74,29 @@ func (h *Handler) ListInvoicesByPatient(c *fiber.Ctx) error {
 	})
 }
 
+func (h *Handler) ListAllInvoices(c *fiber.Ctx) error {
+	var status *InvoiceStatus
+	if s := c.Query("status"); s != "" {
+		st := InvoiceStatus(s)
+		status = &st
+	}
+
+	p := pagination.FromQuery(c)
+	list, total, err := h.service.ListAllInvoices(c.Context(), status, p.Limit, p.Offset)
+	if err != nil {
+		return err
+	}
+
+	out := make([]InvoiceResponse, 0, len(list))
+	for i := range list {
+		out = append(out, ToInvoiceResponse(&list[i]))
+	}
+
+	return response.Paginated(c, "Invoices retrieved successfully", out, response.Meta{
+		Page: p.Page, Limit: p.Limit, Total: total, TotalPages: pagination.TotalPages(total, p.Limit),
+	})
+}
+
 func (h *Handler) ListItemsByInvoice(c *fiber.Ctx) error {
 	invoiceID, err := parseID(c, "id")
 	if err != nil {
