@@ -1,9 +1,12 @@
 import { appointmentsApi } from "@/features/appointments/api/appointments.api";
-import type { CancelInput, CreateInput, RescheduleInput, StatusInput } from "@/features/appointments/types";
+import type { AppointmentStatus, CancelInput, CreateInput, RescheduleInput, StatusInput } from "@/features/appointments/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const appointmentsKeys = {
     all: ["appointments"] as const,
+    listAll: (
+        params?: {status?: AppointmentStatus; page?: number; limit?: number }
+    ) => [...appointmentsKeys.all, "list", params ] as const, 
     detail: (id: number) => [...appointmentsKeys.all, "detail", id] as const,
     byPatient: (
         patientId: number,

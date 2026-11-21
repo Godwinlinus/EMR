@@ -10,14 +10,10 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import {
     ArrowLeft,
-    Pencil,
-    X,
     Archive,
-    UserRound,
     Phone,
     Mail,
     MapPin,
@@ -26,44 +22,21 @@ import {
     Users,
     ContactRound,
     BriefcaseMedical,
-    CalendarDays,
-    Hash,
     Save,
     LoaderCircle,
     AlertCircle,
-    ChevronRight,
 } from "lucide-react";
 
-import { ArchivePatientDialog } from "./ArchivePatientDialog";
-
-const inputClass =
-    "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
+import { ArchivePatientDialog } from "../components/ArchivePatientDialog";
+import Breadcrumb from "@/components/share/Breadcrumb";
+import PatientIdentityHeader from "../components/PatientIdentityHeader";
+import { getPatientFullName, getPatientInitials } from "../utils/patientUtils";
+import { formatDate, formatLabel } from "@/components/share/Fomats";
+import { inputClass } from "@/components/share/InputClass";
+import { getPatientActions } from "../constants/patientActions";
+import PatientSkeleton from "../components/PatientSkeleton";
 
 const sectionClass = "overflow-hidden rounded-xl border bg-card";
-
-function formatDate(value: string | null | undefined) {
-    if (!value) return "Not recorded";
-
-    // Handle date-only strings without timezone-related date shifts.
-    const dateOnly = value.slice(0, 10);
-    const date = new Date(`${dateOnly}T12:00:00`);
-
-    if (Number.isNaN(date.getTime())) return value;
-
-    return date.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-    });
-}
-
-function formatLabel(value: string | null | undefined) {
-    if (!value) return "Not recorded";
-
-    return value
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 export default function PatientDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -201,16 +174,7 @@ export default function PatientDetailPage() {
 
     if (isLoading) {
         return (
-            <div className="mx-auto max-w-6xl space-y-6 pb-8">
-                <Skeleton className="h-5 w-48" />
-                <Skeleton className="h-44 w-full rounded-xl" />
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <Skeleton className="h-64 rounded-xl" />
-                    <Skeleton className="h-64 rounded-xl" />
-                    <Skeleton className="h-52 rounded-xl" />
-                    <Skeleton className="h-52 rounded-xl" />
-                </div>
-            </div>
+            <PatientSkeleton />
         );
     }
 
@@ -245,175 +209,84 @@ export default function PatientDetailPage() {
             </div>
         );
     }
-
-    const fullName = [
-        patient.first_name,
-        patient.middle_name,
-        patient.last_name,
-    ]
-        .filter((part) => part?.trim())
-        .join(" ");
-
-    const initials = [
-        patient.first_name,
-        patient.last_name,
-    ]
-        .filter(Boolean)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase();
-
     const isArchived = patient.status === "archived";
+
+
+    const actions = getPatientActions({
+        canUpdate,
+        canArchive,
+        isEditing,
+        isArchived,
+        beginEdit,
+        cancelEdit,
+    })
+
+    const headerActions = actions
+        .filter((action) => action.visible)
+        .map(({ label, icon: Icon, variant, onClick }) => (
+            <Button 
+                key={label} 
+                variant={variant} 
+                disabled={!isEditing}
+                onClick={onClick}
+            >
+                    <Icon className="size-4" />
+                    {label}
+            </Button>
+        ));
+
+    const fullName = getPatientFullName(patient);
+    const initials = getPatientInitials(patient);
 
     return (
         <div className="mx-auto max-w-6xl space-y-6 pb-10">
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <button
-                    type="button"
-                    onClick={() => navigate("/patients")}
-                    className="transition-colors hover:text-foreground"
-                >
-                    Patients
-                </button>
+            <Breadcrumb
+                items={[
+                    { label: "Patients", to: "/patients" },
+                    { label: "Patient record" },
+                ]}
+            />
 
-                <ChevronRight className="h-4 w-4" />
+            {/* Patient identity */}
+            <PatientIdentityHeader
+                patient={patient}
+                fullName={fullName}
+                initials={initials}
+                isArchived={isArchived}
+                isEditing={isEditing}
+                formatLabel={formatLabel}
+                formatDate={formatDate}
+                actions={
+                    <>
+                        {headerActions}
 
-                <span className="text-foreground">
-                    Patient record
-                </span>
-            </div>
+                        {canArchive && !isEditing && !isArchived && (
+                            <ArchivePatientDialog
+                                patientId={patient.id}
+                                patientName={fullName}
+                                trigger={
+                                    <Button variant="outline">
+                                        <Archive className="size-4" />
+                                        Archive
+                                    </Button>
+                                }
+                                onArchived={() => navigate("/patients")}
+                            />
+                        )}
 
-            {/* Patient identity header */}
-            <section className="overflow-hidden rounded-xl border bg-card">
-                <div className="h-1.5 bg-primary" />
-
-                <div className="p-5 sm:p-7">
-                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="flex min-w-0 items-start gap-4">
-                            <div
-                                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold ${
-                                    isArchived
-                                        ? "bg-muted text-muted-foreground"
-                                        : "bg-primary/10 text-primary"
-                                }`}
-                            >
-                                {initials || "PT"}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                                        {fullName || `Patient #${patient.id}`}
-                                    </h1>
-
-                                    <span
-                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
-                                            isArchived
-                                                ? "bg-muted text-muted-foreground"
-                                                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                        }`}
-                                    >
-                                        <span
-                                            className={`h-1.5 w-1.5 rounded-full ${
-                                                isArchived
-                                                    ? "bg-muted-foreground"
-                                                    : "bg-emerald-500"
-                                            }`}
-                                        />
-                                        {formatLabel(patient.status)}
-                                    </span>
-                                </div>
-
-                                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                    <span className="flex items-center gap-1.5">
-                                        <Hash className="h-3.5 w-3.5" />
-                                        {patient.patient_number}
-                                    </span>
-
-                                    <span className="flex items-center gap-1.5">
-                                        <UserRound className="h-3.5 w-3.5" />
-                                        {formatLabel(patient.gender)}
-                                    </span>
-
-                                    <span className="flex items-center gap-1.5">
-                                        <CalendarDays className="h-3.5 w-3.5" />
-                                        DOB: {formatDate(patient.date_of_birth)}
-                                    </span>
-                                </div>
-
-                                <p className="mt-3 text-xs text-muted-foreground">
-                                    Record ID: {patient.id}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Header actions */}
-                        <div className="flex flex-wrap items-center gap-2">
-                            {!isEditing && canUpdate && !isArchived && (
-                                <Button onClick={beginEdit} className="gap-2">
-                                    <Pencil className="h-4 w-4" />
-                                    Edit record
-                                </Button>
-                            )}
-
-                            {isEditing && (
-                                <Button
-                                    variant="outline"
-                                    onClick={cancelEdit}
-                                    disabled={updatePatient.isPending}
-                                    className="gap-2"
-                                >
-                                    <X className="h-4 w-4" />
-                                    Cancel
-                                </Button>
-                            )}
-
-                            {canArchive && !isEditing && !isArchived && (
-                                <ArchivePatientDialog
-                                    patientId={patient.id}
-                                    patientName={fullName}
-                                    trigger={
-                                        <Button
-                                            variant="outline"
-                                            className="gap-2"
-                                        >
-                                            <Archive className="h-4 w-4" />
-                                            Archive
-                                        </Button>
-                                    }
-                                    onArchived={() => navigate("/patients")}
-                                />
-                            )}
-
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Back to patients"
-                                aria-label="Back to patients"
-                                onClick={() => navigate("/patients")}
-                            >
-                                <ArrowLeft className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </div>
-
-                    {isEditing && (
-                        <div className="mt-5 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
-                            <Pencil className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                            <div>
-                                <p className="font-medium">
-                                    Editing patient record
-                                </p>
-                                <p className="mt-0.5 text-xs text-muted-foreground">
-                                    Update the fields below and save your changes.
-                                    Identity information is read-only on this page.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </section>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Back to patients"
+                            aria-label="Back to patients"
+                            onClick={() => navigate("/patients")}
+                        >
+                            <ArrowLeft className="size-4" />
+                        </Button>
+                    </>
+                }
+            />
 
             {/* Patient information form */}
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">

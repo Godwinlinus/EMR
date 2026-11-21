@@ -3,6 +3,7 @@ import {
 } from "@tanstack/react-query";
 import { billingApi } from "../api/billing.api";
 import { billingKeys } from "./mutations";
+import type { InvoiceStatus } from "../schemas/schema";
 
 // invoice queries 
 export function useInvoice(id: number, options?: { enabled?: boolean }) {
@@ -10,6 +11,19 @@ export function useInvoice(id: number, options?: { enabled?: boolean }) {
         queryKey: billingKeys.invoice(id),
         queryFn: () => billingApi.getInvoice(id),
         enabled: options?.enabled ?? Boolean(id),
+    });
+}
+
+export function userListInvoices( 
+    params?: {
+        status?: InvoiceStatus;
+        page?: number;
+        limit?: number;
+    }
+) {
+    return useQuery ({
+        queryKey: billingKeys.listInvoices( params ),
+        queryFn: () => billingApi.listInvoices ( params ),
     });
 }
 

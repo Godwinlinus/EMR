@@ -6,7 +6,7 @@ export function usePatient(id: number, options?: { enabled?: boolean }) {
     return useQuery({
         queryKey: patientsKeys.detail(id),
         queryFn: () => patientsApi.get(id),
-        enabled: options?.enabled ?? Boolean(id),
+        enabled: Boolean(id) && (options?.enabled ?? true),
     });
 }
 
@@ -45,14 +45,14 @@ export function usePatientsByIds(patientIds: number[]) {
         })),
     });
 
-    const lookup = new Map<number, { id: number; name: string }>();
+    const lookup = new Map<number, { id: string; name: string }>();
     uniqueIds.forEach((id, i) => {
         const patient = queries[i].data;
         if (patient) {
             const name = [patient.first_name, patient.middle_name, patient.last_name]
                 .filter(Boolean)
                 .join(" ");
-            lookup.set(id, { id: patient.id, name });
+            lookup.set(id, { id: patient.patient_number, name });
         }
     });
 

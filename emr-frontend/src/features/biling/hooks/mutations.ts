@@ -2,13 +2,18 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { billingApi } from "../api/billing.api"; 
-import type { CreateInvoiceInput, CancelInvoiceInput, CreatePaymentInput } from "../schemas/schema";
+import type { CreateInvoiceInput, CancelInvoiceInput, CreatePaymentInput, InvoiceStatus } from "../schemas/schema";
 import { useMutationWithIdempotency } from "@/hooks/useMutationWithIdempotency";
 
 export const billingKeys = {
     all: ["billing"] as const,
 
     invoices: () => [...billingKeys.all, "invoices"] as const,
+    listInvoices: ( params?: {
+        status?: InvoiceStatus;
+        page?: number;
+        limit?: number;
+    }) => [...billingKeys.all, "listInvoices", params],
     invoice: (id: number) => [...billingKeys.invoices(), "detail", id] as const,
     invoicesByPatient: (
             patientId: number,
@@ -33,7 +38,7 @@ export function useCreateInvoice() {
     return useMutationWithIdempotency({
         mutationFn: (data: CreateInvoiceInput, idempotencyKey?: string) => billingApi.createInvoice(data, idempotencyKey),
         onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: billingKeys.invoices() });
+            queryClient.invalidateQueries({ queryKey: billingKeys.invoices() });
         },
     });
 }

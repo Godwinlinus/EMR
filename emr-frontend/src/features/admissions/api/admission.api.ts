@@ -35,6 +35,14 @@ export const admissionsApi = {
     get: (id: number) =>
         apiClient.get<Admission>(API_ENDPOINTS.admissions.admission(id)),
 
+    listAdmissions: (
+        params?: {status?: AdmissionStatus; page?: number; limit?: number; }
+    ) =>
+        apiClient.get<ApiPaginated<Admission[]>>(
+            API_ENDPOINTS.admissions.admissions,
+            { params },
+        ),
+
     listByPatient: (
         patientId: number,
         params?: { page?: number; limit?: number },

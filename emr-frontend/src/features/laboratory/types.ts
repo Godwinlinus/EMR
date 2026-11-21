@@ -27,3 +27,12 @@ export interface ResultResponse {
     result_date: string;
     created_at: string;
 }
+
+export type LabOrdersParams = {
+    page?: number;
+    limit?: number;
+    status?: OrderStatus;
+    search?: string;
+    priority?: Priority;
+    date?: string;
+};

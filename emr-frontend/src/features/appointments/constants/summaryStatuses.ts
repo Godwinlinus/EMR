@@ -1,0 +1,1 @@
+export const SUMMARY_STATUSES = ["scheduled", "checked_in", "completed"] as const;

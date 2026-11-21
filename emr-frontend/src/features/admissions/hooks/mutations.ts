@@ -1,15 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { admissionsApi } from "../api/admission.api";
-import type { CreateInput, TransferInput, DischargeInput } from "../types";
+import type { CreateInput, TransferInput, DischargeInput, AdmissionStatus } from "../types";
 import { useMutationWithIdempotency } from "@/hooks/useMutationWithIdempotency";
 
 export const admissionsKeys = {
     all: ["admissions"] as const,
+    listAll: (param?: {status?: AdmissionStatus; page?: number; limit?: number }) =>
+        [...admissionsKeys.all, "list", param ] as const,
     beds: () => [...admissionsKeys.all, "beds"] as const,
     admission: (id: number) => [...admissionsKeys.all, "detail", id] as const,
     byPatient: (patientId: number, params?: { page?: number; limit?: number }) =>
         [...admissionsKeys.all, "by-patient", patientId, params] as const,
-    byStatus: (status?: string) =>
+    byStatus: (status?: string) => 
         [...admissionsKeys.all, "by-status", status] as const,
 };
 

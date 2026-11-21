@@ -1,0 +1,1 @@
+export const SUMMARY_STATUSES = [ "sample_collected", "in_progress", "completed", "cancelled", undefined ] as const;

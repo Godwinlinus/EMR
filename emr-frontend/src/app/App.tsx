@@ -13,17 +13,33 @@ import DashboardPage from "@/pages/DashboardPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 
+// navigation paths 
+import { LAB_PATHS } from "@/features/laboratory/constants/labPaths";
+import { PATIENT_PATHS } from "@/features/patients/constants/patientPaths";
+
 // Domain pages
-import PatientsListPage from "@/features/patients/pages/PatientsListPage";
+// 1: patients
 import CreatePatientPage from "@/features/patients/pages/CreatePatientPage";
 import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
-import AppointmentsListPage from "@/features/appointments/pages/AppointmentsListPage";
-import UserListPage from "@/features/users/pages/UsersListPage";
+import PatientModule from "@/features/patients/pages/PatientsModulePage";
+
+// 2. admissions
+import AppointmentsListPage from "@/features/appointments/pages/AppointmentDashBaord";
+import AdmissionsListPage from "@/features/admissions/pages/AdmissionListDashboard";
+
+// 3. users
+import UserListPage from "@/features/users/pages/UsersDashboard";
 import CreateUserDialogue from "@/features/users/pages/CreateUserDialogue";
-import CreateEncounterPage from "@/features/encounters/pages/CreateEcounter";
-// import BillingPage from "@/features/billing/pages/BillingPage";
-import AdmissionsListPage from "@/features/admissions/pages/AdmissionsListPage";
-import EncounterListPage from "@/features/encounters/pages/EncounterListPage";
+
+// 4: encounter
+import CreateEncounterPage from "@/features/encounters/components/CreateEcounterDialog";
+import EncounterListPage from "@/features/encounters/pages/EncounterDashboard";
+
+// 5: laboratory
+import LaboratoryOrdersDashboard from "@/features/laboratory/pages/LabOrdersDashboard";
+import LaboratoryModule from "@/features/laboratory/pages/LobaratoryModulePgae";
+import PatientsListPage from "@/features/patients/pages/PatientListDashBoard";
+import LabOrderDetails from "@/features/laboratory/pages/LabOrderDetails";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -48,12 +64,13 @@ const router = createBrowserRouter([
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_VIEW]} />,
                         children: [
-                            { path: "/patients", element: <PatientsListPage />, handle: { title: "Patients" } },
-                            { path: "/patients/:id", element: <PatientDetailPage />, handle: { title: "Patient Details" } },
+                            { path: PATIENT_PATHS.patients, element: <PatientModule />, handle: { title: "Patient Modules" } },
+                            { path: PATIENT_PATHS.details, element: <PatientDetailPage />, handle: { title: "Patient Details" } },
+                            { path: PATIENT_PATHS.dashboard, element: <PatientsListPage />, handle: {titel: "Patients list"} },
                             {
                                 element: <RequirePermission permissions={[PERMISSIONS.PATIENTS_CREATE]} />,
                                 children: [
-                                    { path: "/patients/new", element: <CreatePatientPage />, handle: { title: "Register Patient" } },
+                                    { path: PATIENT_PATHS.create, element: <CreatePatientPage />, handle: { title: "Register Patient" } },
                                 ],
                             },
                         ],
@@ -111,6 +128,21 @@ const router = createBrowserRouter([
                                 element: <RequirePermission permissions={[PERMISSIONS.USERS_CREATE]} />,
                                 children: [ 
                                         { path: "/users/new", element: <CreateUserDialogue />, handle: { title: "Create User" } }
+                                    ]
+                            },
+                        ],
+                    },
+
+                    // permission-gated: laboratory orders
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.LAB_ORDERS_VIEW]} />,
+                        children: [
+                            { path: LAB_PATHS.laboratory, element: <LaboratoryModule />, handle: { title: "Lab modules" } },
+                            { 
+                                element: <RequirePermission permissions={[PERMISSIONS.LAB_ORDERS_VIEW]} />,
+                                children: [ 
+                                        { path: LAB_PATHS.orders, element: <LaboratoryOrdersDashboard />, handle: { title: "Lab Orders" } },
+                                        { path: LAB_PATHS.labOrderDetails, element: <LabOrderDetails />, handle: { title: "Order detail"} },
                                     ]
                             },
                         ],

@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 
 import type {
+    LabOrdersParams,
     OrderResponse,
     ResultResponse,
 } from "../types";
@@ -26,6 +27,12 @@ export const laboratoryApi = {
     getOrder: (id: number) =>
         apiClient.get<OrderResponse>(
             API_ENDPOINTS.laboratory.labOrder(id)
+    ),
+
+    orders: (params?: LabOrdersParams) =>
+    apiClient.get<ApiPaginated<OrderResponse[]>>(
+        API_ENDPOINTS.laboratory.labOrders,
+        { params }
     ),
 
     listOrdersByPatient: (
