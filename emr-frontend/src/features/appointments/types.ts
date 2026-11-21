@@ -1,4 +1,4 @@
-export type Status =
+export type AppointmentStatus =
     | "scheduled"
 	| "checked_in"
 	| "in_progress"
@@ -21,7 +21,7 @@ export interface RescheduleInput {
 }
 
 export interface StatusInput {
-    status: Status;
+    status: AppointmentStatus;
 }
 
 export interface CancelInput {
@@ -35,7 +35,7 @@ export interface Appointments {
     appointment_type: string;
     scheduled_start: string;
     scheduled_end: string;
-    status: Status;
+    status: AppointmentStatus;
     reason?: string | null;
     notes: string | null;
     cancellation_reason?: string | null;

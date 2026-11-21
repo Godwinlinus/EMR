@@ -1,6 +1,6 @@
 import type { PrescriptionStatus } from "./schemas/schema";
 
-export interface Response {
+export interface RescriptionResponse {
     id: number;
     patient_id: number;
     encounter_id: number;

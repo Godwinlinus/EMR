@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FormSection } from "@/components/share/FormSection";
 
 import {
     Plus,
@@ -49,7 +50,6 @@ import {
     LoaderCircle,
     X,
     CalendarCheck,
-    ShieldCheck,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ interface CreateAppointmentDialogProps {
 }
 
 const inputClass =
-    "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm shadow-sm transition-colors placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10";
 
 function toISOStringFromLocal(localDateTime: string): string {
     const date = new Date(localDateTime);
@@ -88,37 +88,6 @@ function getTodayISO() {
         String(now.getMonth() + 1).padStart(2, "0"),
         String(now.getDate()).padStart(2, "0"),
     ].join("-");
-}
-
-function FormSection({
-    icon: Icon,
-    title,
-    description,
-    children,
-}: {
-    icon: typeof UserRound;
-    title: string;
-    description: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <section className="space-y-4">
-            <div className="flex items-start gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-muted-foreground">
-                    <Icon className="size-4" />
-                </div>
-
-                <div className="min-w-0 pt-0.5">
-                    <h3 className="text-sm font-semibold">{title}</h3>
-                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                        {description}
-                    </p>
-                </div>
-            </div>
-
-            <div className="space-y-4 pl-0 sm:pl-12">{children}</div>
-        </section>
-    );
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -300,7 +269,7 @@ export function CreateAppointmentDialog({
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger>
                 {trigger ?? (
-                    <Button className="gap-2 shadow-sm">
+                    <Button className="h-10 w-full gap-2 shadow-sm sm:w-auto">
                         <Plus className="size-4" />
                         New appointment
                     </Button>
@@ -308,12 +277,12 @@ export function CreateAppointmentDialog({
             </DialogTrigger>
 
             <DialogContent
-                className="max-h-[92dvh] overflow-y-auto p-0 sm:max-w-2xl"
+                className="flex max-h-[94dvh] w-[calc(100%-1rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-h-[92dvh] sm:w-[calc(100%-2rem)] sm:rounded-2xl lg:max-w-3xl"
             >
                 {/* Dialog header */}
-                <div className="border-b bg-muted/20 px-5 py-5 sm:px-6">
+                <div className="shrink-0 border-b bg-muted/20 px-4 py-4 sm:px-6 sm:py-5">
                     <DialogHeader className="text-left">
-                        <div className="flex items-start gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
                             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                 <CalendarPlusIcon />
                             </div>
@@ -336,16 +305,14 @@ export function CreateAppointmentDialog({
                             <CalendarDays className="size-3.5" />
                             {defaultDate || getTodayISO()}
                         </span>
-
-                        <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs text-muted-foreground">
-                            <ShieldCheck className="size-3.5" />
-                            Clinical scheduling
-                        </span>
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    <div className="space-y-7 px-5 py-6 sm:px-6">
+                <form 
+                    onSubmit={handleSubmit(onSubmit)} 
+                    noValidate 
+                    className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                    <div className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:space-y-7 sm:px-6 sm:py-6">
                         {/* Patient */}
                         <FormSection
                             icon={UserRound}
@@ -401,7 +368,7 @@ export function CreateAppointmentDialog({
 
                                     <PopoverContent
                                         align="start"
-                                        className="w-[--radix-popover-trigger-width] p-0"
+                                        className="w-[--radix-popover-trigger-width] max-w-[calc(100vw-2rem)] p-0"
                                     >
                                         <Command shouldFilter={false}>
                                             <CommandInput
@@ -435,7 +402,7 @@ export function CreateAppointmentDialog({
                                                             onSelect={() =>
                                                                 choosePatient(patient)
                                                             }
-                                                            className="cursor-pointer gap-3 px-3 py-3"
+                                                            className="min-w-0 cursor-pointer gap-3 px-3 py-3 focus:bg-accent"
                                                         >
                                                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                                                                 {patient.first_name?.charAt(0)}
@@ -474,7 +441,7 @@ export function CreateAppointmentDialog({
                                 />
 
                                 {selectedPatient && (
-                                    <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/[0.04] p-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/[0.04] p-3 sm:flex-nowrap">
                                         <div className="flex min-w-0 items-center gap-2">
                                             <Check className="size-4 shrink-0 text-primary" />
                                             <div className="min-w-0">
@@ -579,7 +546,7 @@ export function CreateAppointmentDialog({
                                 <Input
                                     id="appointment_type"
                                     placeholder="e.g. General consultation, follow-up"
-                                    className="h-10 rounded-lg"
+                                    className="h-11 min-w-0 rounded-lg transition-shadow focus-visible:ring-2 focus-visible:ring-ring sm:h-10"
                                     aria-invalid={!!errors.appointment_type}
                                     {...register("appointment_type")}
                                 />
@@ -598,7 +565,7 @@ export function CreateAppointmentDialog({
                             title="Date and time"
                             description="Set the appointment start and end times."
                         >
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
                                 <div className="space-y-2">
                                     <Label htmlFor="scheduled_start">
                                         Start date and time{" "}
@@ -608,7 +575,7 @@ export function CreateAppointmentDialog({
                                     <Input
                                         id="scheduled_start"
                                         type="datetime-local"
-                                        className="h-10 rounded-lg"
+                                        className="h-11 min-w-0 rounded-lg transition-shadow focus-visible:ring-2 focus-visible:ring-ring sm:h-10"
                                         aria-invalid={!!errors.scheduled_start}
                                         {...register("scheduled_start", {
                                             onChange: () => {
@@ -631,7 +598,7 @@ export function CreateAppointmentDialog({
                                     <Input
                                         id="scheduled_end"
                                         type="datetime-local"
-                                        className="h-10 rounded-lg"
+                                        className="h-11 min-w-0 rounded-lg transition-shadow focus-visible:ring-2 focus-visible:ring-ring sm:h-10"
                                         aria-invalid={!!errors.scheduled_end}
                                         {...register("scheduled_end")}
                                     />
@@ -646,7 +613,7 @@ export function CreateAppointmentDialog({
                                 scheduledEnd &&
                                 new Date(scheduledEnd) >
                                     new Date(scheduledStart) && (
-                                    <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
+                                    <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
                                         <CalendarCheck className="size-4 shrink-0" />
                                         <span>
                                             Duration:{" "}
@@ -680,7 +647,7 @@ export function CreateAppointmentDialog({
                                 <Textarea
                                     id="reason"
                                     placeholder="Briefly describe the reason for the appointment..."
-                                    className="min-h-24 resize-y rounded-lg"
+                                    className="min-h-28 resize-y rounded-lg sm:min-h-24"
                                     {...register("reason")}
                                 />
                             </div>
@@ -690,7 +657,7 @@ export function CreateAppointmentDialog({
                         {createAppointment.error && (
                             <div
                                 role="alert"
-                                className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3.5"
+                                className="flex min-w-0 items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 sm:p-3.5"
                             >
                                 <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
 
@@ -707,7 +674,7 @@ export function CreateAppointmentDialog({
                     </div>
 
                     {/* Footer actions */}
-                    <DialogFooter className="sticky bottom-0 flex-col-reverse gap-2 border-t bg-background/95 px-5 py-4 backdrop-blur sm:flex-row sm:px-6">
+                    <DialogFooter className="sticky bottom-0 z-10 flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end sm:px-6 sm:py-4 [&>button]:w-full sm:[&>button]:w-auto">
                         <Button
                             type="button"
                             variant="outline"
@@ -720,7 +687,7 @@ export function CreateAppointmentDialog({
                         <Button
                             type="submit"
                             disabled={isPending || doctors.length === 0}
-                            className="gap-2 sm:min-w-48"
+                            className="h-11 w-full gap-2 sm:h-10 sm:w-auto sm:min-w-48"
                         >
                             {isPending ? (
                                 <>

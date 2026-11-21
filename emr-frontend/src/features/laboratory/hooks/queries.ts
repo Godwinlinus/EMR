@@ -1,15 +1,47 @@
 import {
-    useQuery
+    useQuery,
+    useQueries,
+    keepPreviousData,
 } from "@tanstack/react-query";
 import { laboratoryApi } from "../api/laboratory.api";
 import { laboratoryKeys } from "./mutations";
+import type { LabOrdersParams } from "../types";
+import { SUMMARY_STATUSES } from "../constants/summaryStatuses";
 
 // orders 
 export function useLabOrder(id: number, options?: { enabled?: boolean }) {
     return useQuery({
         queryKey: laboratoryKeys.order(id),
         queryFn: () => laboratoryApi.getOrder(id),
-        enabled: options?.enabled ?? Boolean(id),
+        enabled: Boolean(id) && (options?.enabled ?? true),
+    });
+}
+
+export function useLabOrders( 
+    params?: LabOrdersParams,
+    options?: { enabled?: boolean }
+) {
+    return useQuery({
+        queryKey: laboratoryKeys.ordersList(params),
+        queryFn: () => laboratoryApi.orders(params),
+        enabled: options?.enabled ?? true,
+        placeholderData: keepPreviousData,
+    })
+}
+
+export function useLabOrdersCount() {
+    return useQueries({
+        queries: [undefined, ...SUMMARY_STATUSES].map((status) => ({
+            queryKey: laboratoryKeys.ordersList({ status, limit: 1 }),
+            queryFn: () => laboratoryApi.orders({ status, limit: 1 }),
+        })),
+        combine: (results) => ({
+            total: results[0].data?.meta.total,
+            sampleCollected: results[1].data?.meta.total,
+            inProgress: results[2].data?.meta.total,
+            completed: results[3].data?.meta.total,
+            cancelled: results[4].data?.meta.total,
+        }),
     });
 }
 

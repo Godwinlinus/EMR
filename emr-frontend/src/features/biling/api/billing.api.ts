@@ -11,6 +11,7 @@ import type {
     CreateInvoiceInput,
     CancelInvoiceInput,
     CreatePaymentInput,
+    InvoiceStatus,
 } from "../schemas/schema"
 
 
@@ -28,6 +29,19 @@ export const billingApi = {
     getInvoice: (id: number) =>
         apiClient.get<InvoiceResponse>(
             API_ENDPOINTS.billing.invoice(id)
+    ),
+
+    listInvoices: (
+        params?: {
+            status?: InvoiceStatus;
+            page?: number;
+            limit?: number;
+        }
+    ) => apiClient.get<ApiPaginated<InvoiceResponse[]>>(
+        API_ENDPOINTS.billing.invoices,
+        {
+            params
+        }
     ),
 
     listInvoicesByPatient: (

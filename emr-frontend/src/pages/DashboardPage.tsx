@@ -15,9 +15,9 @@ import {
     ClipboardPlus,
 } from "lucide-react";
 
-import { CalendarWithPresets } from "@/components/components/calendar";
+import { CalendarWithPresets } from "@/components/share/Calendar";
 import { useAuthStore } from "@/lib/auth/authStore";
-import PatientSearch from "@/features/patients/components/Search";
+import PatientSearchInput from "@/components/share/ResourceSearchInput";
 import { useHasAccess } from "@/hooks/useHasAccess";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useUser } from "@/features/users";
@@ -331,7 +331,7 @@ export default function DashboardPage() {
                                         available search fields.
                                     </p>
 
-                                    <PatientSearch
+                                    <PatientSearchInput
                                         className="w-full"
                                         onSelect={(patient) =>
                                             navigate(`/patients/${patient.id}`)

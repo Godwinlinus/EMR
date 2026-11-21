@@ -7,6 +7,7 @@ import type {
     StatusInput,
     CancelInput,
     Appointments,
+    AppointmentStatus,
 } from "../types";
 import type { ApiPaginated } from "@/types/api";
 
@@ -20,9 +21,19 @@ export const appointmentsApi = {
             }
         ),
 
-    get: (id: number) =>
+    appointment: (id: number) =>
         apiClient.get<Appointments>(
             API_ENDPOINTS.appointments.appointment(id),
+        ),
+
+    listAll: (params? : {
+        status?: AppointmentStatus;
+        page?: number;
+        limit?: number;
+    }) => 
+        apiClient.get<ApiPaginated<Appointments[]>>(
+            API_ENDPOINTS.appointments.appointments,
+            { params }
         ),
 
     listByPatient: (

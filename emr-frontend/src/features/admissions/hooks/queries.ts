@@ -19,6 +19,15 @@ export function useAdmission(id: number, options?: { enabled?: boolean }) {
     });
 }
 
+export function useAdmissions(
+    params?: { status?: AdmissionStatus; page?: number; limit?: number; },
+) {
+    return useQuery({
+        queryKey: admissionsKeys.listAll(params),
+        queryFn: () => admissionsApi.listAdmissions(params),
+    });
+}
+
 export function useAdmissionByPatient(
     patientId: number,
     params?: { page?: number; limit?: number },
@@ -28,13 +37,6 @@ export function useAdmissionByPatient(
         queryKey: admissionsKeys.byPatient(patientId, params),
         queryFn: () => admissionsApi.listByPatient(patientId, params),
         enabled: options?.enabled ?? Boolean(patientId),
-    });
-}
-
-export function useAdmissionByStatus(status?: AdmissionStatus) {
-    return useQuery({
-        queryKey: admissionsKeys.byStatus(status),
-        queryFn: () => admissionsApi.listByStatus(status),
     });
 }
 

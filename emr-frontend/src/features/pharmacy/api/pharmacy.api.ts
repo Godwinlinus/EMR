@@ -4,14 +4,15 @@ import { API_ENDPOINTS } from "@/lib/endpoints/endpoints";
 import type {
     CreateInput,
     Cancel,
+    PrescriptionStatus,
 } from "../schemas/schema";
-import type { Response } from "../types"
 import type { ApiPaginated } from "@/types/api";
+import type { RescriptionResponse } from "../types";
 
 export const pharmacyApi = {
     // Prescriptions
     create: (data: CreateInput, idempotencyKey?: string) =>
-        apiClient.post<Response>(
+        apiClient.post<RescriptionResponse>(
             API_ENDPOINTS.pharmacy.prescriptions,
             data,
             {
@@ -19,10 +20,21 @@ export const pharmacyApi = {
             }
         ),
 
-    get: (id: number) =>
+    prescription: (id: number) =>
         apiClient.get<Response>(
             API_ENDPOINTS.pharmacy.prescription(id)
         ),
+
+    allPrescriptions: (
+        params?: {
+            status?: PrescriptionStatus;
+            page?: number;
+            limit?: number;
+        }
+    ) => apiClient.get<ApiPaginated<RescriptionResponse[]>>(
+        API_ENDPOINTS.pharmacy.prescriptions,
+        { params }
+    ),
 
     listByPatient: (
         patientId: number,
@@ -31,7 +43,7 @@ export const pharmacyApi = {
             limit?: number;
         }
     ) =>
-        apiClient.get<ApiPaginated<Response[]>>(
+        apiClient.get<ApiPaginated<RescriptionResponse[]>>(
             API_ENDPOINTS.pharmacy.byPatient(patientId),
             {
                 params
@@ -39,12 +51,12 @@ export const pharmacyApi = {
         ),
 
     listByEncounter: (encounterId: number) =>
-        apiClient.get<Response[]>(
+        apiClient.get<RescriptionResponse[]>(
             API_ENDPOINTS.pharmacy.byEncounter(encounterId)
         ),
 
     dispense: (id: number, idempotencyKey?: string) =>
-        apiClient.patch<Response>(
+        apiClient.patch<RescriptionResponse>(
             API_ENDPOINTS.pharmacy.dispense(id),
             {
                 idempotencyKey

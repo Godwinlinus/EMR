@@ -4,15 +4,18 @@ import {
 } from "@tanstack/react-query";
 import { laboratoryApi } from "../api/laboratory.api";
 import type { CreateOrderInput, OrderStatusInput, CreateResultInput } from "../schemas/schema";
+import type { LabOrdersParams } from "../types"
 
 export const laboratoryKeys = {
     all: ["laboratory"] as const,
-
     orders: () => [...laboratoryKeys.all, "orders"] as const,
+    ordersList: (
+        params?: LabOrdersParams
+    ) => [...laboratoryKeys.all, "orders", params] as const,
     order: (id: number) => [...laboratoryKeys.orders(), "detail", id] as const,
     ordersByPatient: (
             patientId: number,
-            params?: { page?: number; limit?: number }
+            params?: LabOrdersParams
         ) => [...laboratoryKeys.orders(), "by-patient", patientId, params] as const,
     ordersByEncounter: (encounterId: number) =>
         [...laboratoryKeys.orders(), "by-encounter", encounterId] as const,
