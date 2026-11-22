@@ -1,25 +1,26 @@
 import {
     Eye,
     Printer,
-    XCircle,
 } from "lucide-react";
+import type { OrderStatus } from "../schemas/schema";
 
 type ActionProps = {
     canViewResult: boolean;
-    canRecordResult: boolean;
-    canCancel: boolean;
+    orderId: number;
+    status: OrderStatus;
 };
 
 export function getLabOrderActions({
     canViewResult,
-    canCancel,
+    orderId,
+    status,
 }: ActionProps) {
     return [
         {
             label: "Print",
             icon: Printer,
             variant: "outline" as const,
-            visible: true,
+            visible: status === "completed" || status === "cancelled",
             onClick: () => {},
         },
         {
@@ -27,13 +28,6 @@ export function getLabOrderActions({
             icon: Eye,
             variant: "outline" as const,
             visible: canViewResult,
-            onClick: () => {},
-        },
-        {
-            label: "Cancel Order",
-            icon: XCircle,
-            variant: "destructive" as const,
-            visible: canCancel,
             onClick: () => {},
         },
     ];

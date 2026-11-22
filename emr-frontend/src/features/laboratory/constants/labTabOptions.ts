@@ -1,9 +1,9 @@
 import type { RecordOption } from "@/components/share/RecordNavigation";
-import { Activity, FileText, ClipboardList, Clock } from "lucide-react";
+import { Activity, FileText, ClipboardList, Workflow} from "lucide-react";
 
 export const labOrderReviewOptions: RecordOption[] = [
   { label: "Overview", value: "overview", icon: Activity },
-  { label: "History", value: "history", icon: FileText },
-  { label: "Orders", value: "orders", icon: ClipboardList },
-  { label: "Timeline", value: "timeline", icon: Clock },
+  { label: "Lab history", value: "lab history", icon: FileText },
+  { label: "Record result", value: "record result", icon: ClipboardList },
+  { label: "Update status", value: "update status", icon: Workflow},
 ];

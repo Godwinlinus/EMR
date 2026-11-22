@@ -4,6 +4,7 @@ import { useLabOrdersCount } from "../hooks/queries";
 import { getLabSummaryStats } from "../constants/summaryStats";
 import { SummaryCard } from "@/components/share/SummaryCard";
 import LabOrdersTable from "../components/LabOrderTable";
+import { LAB_PATHS } from "../constants/labPaths";
 
 export default function LaboratoryOrdersDashboard() {
     const counts = useLabOrdersCount();
@@ -15,6 +16,9 @@ export default function LaboratoryOrdersDashboard() {
                 icon={FlaskConical}
                 title="Laboratory Order Dashboard"
                 description="Manage laboratory orders"
+                prevNavAria="back to modules"
+                preNavTitle="Back to modules"
+                prevNavPath={LAB_PATHS.laboratory}
             />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

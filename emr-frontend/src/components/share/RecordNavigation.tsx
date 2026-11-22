@@ -42,7 +42,7 @@ export default function RecordTabs({
                             tabIndex={isActive ? 0 : -1}
                             onClick={() => onTabChange(value)}
                             className={cn(
-                                "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+                                "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-md font-medium transition-colors",
                                 "text-muted-foreground hover:bg-muted hover:text-foreground",
                                 isActive &&
                                     "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground"

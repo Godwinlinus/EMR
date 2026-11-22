@@ -35,6 +35,7 @@ import { formatDate, formatLabel } from "@/components/share/Fomats";
 import { inputClass } from "@/components/share/InputClass";
 import { getPatientActions } from "../constants/patientActions";
 import PatientSkeleton from "../components/PatientSkeleton";
+import { PATIENT_PATHS } from "../constants/patientPaths";
 
 const sectionClass = "overflow-hidden rounded-xl border bg-card";
 
@@ -257,6 +258,9 @@ export default function PatientDetailPage() {
                 isEditing={isEditing}
                 formatLabel={formatLabel}
                 formatDate={formatDate}
+                prevNavAria="back to patients"
+                preNavTitle="Back to patients"
+                prevNavPath={PATIENT_PATHS.dashboard}
                 actions={
                     <>
                         {headerActions}
@@ -274,16 +278,6 @@ export default function PatientDetailPage() {
                                 onArchived={() => navigate("/patients")}
                             />
                         )}
-
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Back to patients"
-                            aria-label="Back to patients"
-                            onClick={() => navigate("/patients")}
-                        >
-                            <ArrowLeft className="size-4" />
-                        </Button>
                     </>
                 }
             />
