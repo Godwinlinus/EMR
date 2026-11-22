@@ -5,11 +5,14 @@ import {
     CalendarDays,
     Pencil,
     Phone,
+    ArrowLeft,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import PatientIdentitySkeleton from "./PatientIdentitySkeleton";
+import PatientIdentitySkeleton from "../skeletons/PatientIdentitySkeleton";
 import type { Patient } from "../types";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 interface PatientIdentityHeaderProps {
     patient: Patient;
@@ -19,6 +22,9 @@ interface PatientIdentityHeaderProps {
     isEditing?: boolean;
     actions?: ReactNode;
     isLoading?: boolean;
+    prevNavPath?: string;
+    preNavTitle?: string;
+    prevNavAria?: string;
     formatLabel: (value: string) => string;
     formatDate: (date: string) => string;
 }
@@ -31,9 +37,15 @@ export default function PatientIdentityHeader({
     isEditing = false,
     isLoading,
     actions,
+    prevNavAria,
+    preNavTitle,
+    prevNavPath,
     formatLabel,
     formatDate,
 }: PatientIdentityHeaderProps) {
+
+    const navigate = useNavigate(); 
+
     // if isLoading display the skeleton
     if (isLoading) {
         return <PatientIdentitySkeleton />;
@@ -119,6 +131,20 @@ export default function PatientIdentityHeader({
                     {actions && (
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
                             {actions}
+
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                title={preNavTitle}
+                                aria-label={prevNavAria}
+                                onClick={() => {
+                                    if (prevNavPath) {
+                                        navigate(prevNavPath);
+                                    }
+                                }}
+                            >
+                                <ArrowLeft className="size-4" />
+                            </Button>
                         </div>
                     )}
                 </div>

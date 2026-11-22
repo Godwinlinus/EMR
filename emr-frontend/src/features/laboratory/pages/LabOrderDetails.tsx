@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Breadcrumb from "@/components/share/Breadcrumb";
@@ -24,114 +23,118 @@ import { getLabOrderActions } from "../constants/orderActions";
 import { useLabOrder } from "../hooks/queries";
 import LabTabPanels from "../components/LabPanelsConfig";
 import { getLabTabs } from "../components/LatTabsArray";
-import PatientIdentitySkeleton from "@/features/patients/components/PatientIdentitySkeleton";
+import PatientIdentitySkeleton from "@/features/patients/skeletons/PatientIdentitySkeleton";
+import OrderOverviewSkeleton from "../components/LabPanels/OrderOverview/OverviewSkeleton";
+import ErrorState from "@/components/share/ErrorState";
+import { SUMMARY_STATUSES } from "../constants/summaryStatuses";
+
+const DEFAULT_TAB = "overview";
+type LabOrderStatus = Parameters<typeof getLabOrderActions>[0]["status"];
+
+const isLabOrderStatus = (
+    status: string | undefined,
+): status is LabOrderStatus =>
+    SUMMARY_STATUSES.includes(status as LabOrderStatus);
+
+const isValidId = (value: unknown): value is number =>
+    typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
 export default function LabOrderDetails() {
-    const [activeTab, setActiveTab] = useState("overview");
+    const [selectedTab, setSelectedTab] = useState(DEFAULT_TAB);
 
     const { id } = useParams<{ id: string }>();
 
     // Validate route parameter
     const orderId = Number(id);
-    const validOrderId =
-        Number.isSafeInteger(orderId) && orderId > 0;
+    const validOrderId = isValidId(orderId);
 
     const {
         data: order,
         isLoading: isOrderLoading,
         isError: isOrderError,
-    } = useLabOrder(validOrderId ? orderId : 0);
+        refetch: refetchOrder,
+    } = useLabOrder(orderId, { enabled: validOrderId });
 
-    // Patient data
+    // Patient data (only fetched once the order is known)
     const patientId = order?.patient_id;
-
-    const validPatientId =
-        typeof patientId === "number" &&
-        Number.isSafeInteger(patientId) &&
-        patientId > 0;
+    const validPatientId = isValidId(patientId);
 
     const {
         data: patient,
         isLoading: isPatientLoading,
-    } = usePatient(validPatientId ? patientId : 0);
+        isError: isPatientError,
+        refetch: refetchPatient,
+    } = usePatient(patientId as number, { enabled: validPatientId });
 
     // Patient identity
-    const fullName = patient
-        ? getPatientFullName(patient)
-        : "";
-
-    const initials = patient
-        ? getPatientInitials(patient)
-        : "";
+    const fullName = patient ? getPatientFullName(patient) : "";
+    const initials = patient ? getPatientInitials(patient) : "";
 
     // Permissions
     const canViewResult = useHasAccess({
         permissions: [PERMISSIONS.LAB_RESULTS_VIEW],
     });
 
-    const canRecordResult = useHasAccess({
-        permissions: [PERMISSIONS.LAB_RESULTS_CREATE],
-    });
-
-    const canCancel = useHasAccess({
-        permissions: [PERMISSIONS.LAB_ORDERS_UPDATE],
-    });
-
     // Order actions
-    const actions = getLabOrderActions({
-        canViewResult,
-        canRecordResult,
-        canCancel,
-    });
+    const status = order?.status;
 
-    const headerActions = actions
-        .filter((action) => action.visible)
-        .map(({ label, icon: Icon, variant, onClick }) => (
-            <Button
-                key={label}
-                variant={variant}
-                onClick={onClick}
-            >
-                <Icon className="size-4" />
-                {label}
-            </Button>
-        ));
+    const headerActions = useMemo(() => {
+        if (!isLabOrderStatus(status)) return [];
 
-    // Build tabs only when order data is available.
-    const tabs = order && patient ? getLabTabs({ order, patient }) : [];
+        return getLabOrderActions({
+            orderId,
+            canViewResult,
+            status,
+        })
+            .filter((action) => action.visible)
+            .map(({ label, icon: Icon, variant, onClick }) => (
+                <Button key={label} variant={variant} onClick={onClick}>
+                    <Icon className="size-4" />
+                    {label}
+                </Button>
+            ));
+    }, [orderId, canViewResult, status]);
+
+    // Build tabs only when both order and patient are available.
+    const tabs = useMemo(
+        () => (order && patient ? getLabTabs({ order, patient }) : []),
+        [order, patient],
+    );
+
+    // Fall back to the first available tab if the selected one is not offered.
+    const activeTab = labOrderReviewOptions.some(
+        (option) => option.value === selectedTab,
+    )
+        ? selectedTab
+        : (labOrderReviewOptions[0]?.value ?? DEFAULT_TAB);
+
+    const showPatientSkeleton =
+        validOrderId && (isOrderLoading || (validPatientId && isPatientLoading));
 
     return (
         <div className="mx-auto w-full space-y-6 pb-8">
-
             <Breadcrumb
                 items={[
-                    { label: "Laboratory", to: LAB_PATHS.dashboard,},
-                    { label: "Orders", to: LAB_PATHS.orders,},
-                    { label: "Order details",},
+                    { label: "Laboratory", to: LAB_PATHS.laboratory },
+                    { label: "Orders", to: LAB_PATHS.orders },
+                    { label: "Order details" },
                 ]}
             />
 
-            {/* Loading and error states */}
-            {!validOrderId && (
-                <p className="text-sm text-destructive">
-                    Invalid laboratory order ID.
-                </p>
+            {/* Patient error states */}
+            {order && isPatientError && (
+                <ErrorState
+                    title="Unable to load patient"
+                    description="The order was retrieved, but we couldn't load the associated patient details."
+                    onRetry={refetchPatient}
+                />
             )}
 
-            {validOrderId && isOrderLoading && (
-                <p className="text-sm text-muted-foreground">
-                    Loading laboratory order...
-                </p>
-            )}
-
-            {validOrderId && isOrderError && (
-                <p className="text-sm text-destructive">
-                    Unable to load laboratory order details.
-                </p>
-            )}
+            {/* Loading states */}
+            {showPatientSkeleton && <PatientIdentitySkeleton />}           
+            
 
             {/* Patient identity */}
-            {isPatientLoading && <PatientIdentitySkeleton />}
             {patient && (
                 <PatientIdentityHeader
                     patient={patient}
@@ -139,23 +142,46 @@ export default function LabOrderDetails() {
                     initials={initials}
                     formatDate={formatDate}
                     formatLabel={formatLabel}
-                    actions={headerActions}
+                    actions={ 
+                        <>
+                            {headerActions}
+                        </>
+                    }
+                    prevNavAria="back to orders"
+                    preNavTitle="Back to orders"
+                    prevNavPath={LAB_PATHS.orders}
+                />
+            )}
+            
+             {/* Order error states */}
+            {!validOrderId && (
+                <ErrorState
+                    title="Invalid order"
+                    description="The laboratory order ID is invalid. Please check the URL and try again."
                 />
             )}
 
-            {/* Order review */}
-            {order && (
+            {validOrderId && isOrderError && (
+                <ErrorState
+                    title="Unable to load order"
+                    description="We couldn't retrieve the laboratory order details. Please try again."
+                    onRetry={refetchOrder}
+                />
+            )}
+
+            {/* order loading states */}
+            {!isPatientLoading && validOrderId && isOrderLoading && <OrderOverviewSkeleton />}
+
+            {/* Order review: needs both order and patient */}
+            {order && patient && (
                 <>
                     <RecordTabs
                         options={labOrderReviewOptions}
                         activeTab={activeTab}
-                        onTabChange={setActiveTab}
+                        onTabChange={setSelectedTab}
                     />
 
-                    <LabTabPanels
-                        panels={tabs}
-                        activeTab={activeTab}
-                    />
+                    <LabTabPanels panels={tabs} activeTab={activeTab} />
                 </>
             )}
         </div>

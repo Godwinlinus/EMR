@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth/authStore";
-import { AppLayoutSkeleton } from "@/components/skeletons/AppLayoutSkeleton";
+import { PairedRevolution } from "../ui/paired-revolution";
 
 /**
  * Wrap protected routes with this. On a hard refresh, the in-memory
@@ -15,14 +15,20 @@ export function RequireAuth() {
     const isInitializing = useAuthStore((state) => state.isInitializing);
     const location = useLocation();
 
-    if (isInitializing) {
-         return <AppLayoutSkeleton />;
-    }
-
     if (!isAuthenticated) {
         // Redirect to /login, but save the current location so we can
         // redirect back after a successful login.
         return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    if (isAuthenticated && isInitializing) {
+        return <div
+            className="flex min-h-48 w-full items-center justify-center"
+            role="status"
+            aria-label="Checking authentication"
+        >
+            <PairedRevolution />
+        </div>;
     }
 
     return <Outlet />;

@@ -25,16 +25,18 @@ export function getLabTabs({
             ),
         },
         {
-            value: "history",
+            value: "Lab history",
             content: <div>Order History</div>,
         },
         {
-            value: "orders",
-            content: <div>Related Orders</div>,
+            value: "Record result",
+            content: <div>record result</div>,
         },
         {
-            value: "timeline",
-            content: <div>Order Timeline</div>,
+            value: "Update status",
+            content: <div>
+                update status
+            </div>
         },
     ];
 }

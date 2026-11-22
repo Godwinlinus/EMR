@@ -14,7 +14,6 @@ export default function OrderOverview({ order, patient }: OrderOverviewProps) {
             {/* Order information and timeline */}
             <div className="space-y-5 xl:col-span-2">
                 <OrderInformation order={order} />
-                {/* <OrderTimeline order={order} /> */}
             </div>
 
             {/* Test details */}

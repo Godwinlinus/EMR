@@ -4,7 +4,7 @@ import { getStatusStyles } from "@/features/laboratory/constants/statusStyles";
 import type { OrderResponse } from "@/features/laboratory/types";
 import { cn } from "cn";
 import { AlertCircle, CalendarDays, ClipboardList, Clock3, FileText, Hash, UserRound } from "lucide-react";
-import { DetailItem } from "./detailItem";
+import { DetailItem } from "./DetailItem";
 import { getPriorityStyles } from "@/features/laboratory/constants/priorityStyles";
 
 interface Props {
@@ -36,21 +36,21 @@ export default function OrderInformation({ order }: Props) {
                     <Badge
                         variant="outline"
                         className={cn(
-                            "font-medium capitalize p-3",
+                            "font-medium capitalize p-3 text-md",
                             getStatusStyles(order.status)
                         )}
                     >
-                        {formatLabel(order.status)}
+                        Status: {formatLabel(order.status)}
                     </Badge>
 
                     <Badge
                         variant="outline"
                         className={cn(
-                            "font-medium capitalize p-3",
+                            "font-medium capitalize p-3 text-md",
                             getPriorityStyles(order.priority)
                         )}
                     >
-                        {formatLabel(order.priority)} priority
+                        Priority: {formatLabel(order.priority)} priority
                     </Badge>
                 </div>
             </div>
