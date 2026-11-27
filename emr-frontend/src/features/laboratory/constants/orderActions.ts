@@ -21,14 +21,16 @@ export function getLabOrderActions({
             icon: Printer,
             variant: "outline" as const,
             visible: status === "completed" || status === "cancelled",
-            onClick: () => {},
+            onClick: () => {
+
+            },
         },
         {
             label: "View Results",
             icon: Eye,
             variant: "outline" as const,
             visible: canViewResult,
-            onClick: () => {},
+            
         },
     ];
 }

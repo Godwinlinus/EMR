@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLabOrders } from "../hooks/queries";
 import { ChevronRight, UserRound } from "lucide-react";
-import { formatTime } from "@/components/share/Fomats";
+import { formatLabel, formatTime } from "@/components/share/Fomats";
 import { usePatientsByIds } from "@/features/patients/hooks/queries";
 import { FooterPagination } from "@/components/share/PaginatedFooter";
 import ActionDialog from "@/components/share/ActionDialog";
@@ -14,6 +14,11 @@ import TableHeader from "@/components/share/TableHeader";
 import { columns } from "../constants/labTableColumns";
 import { PAGE_SIZE } from "@/constants/pageSize";
 import { getLabOrderPath, LAB_PATHS } from "../constants/labPaths";
+import DateTimeDisplay from "@/components/share/DateTimeDisplay";
+import { Badge } from "@/components/ui/badge";
+import { getStatusStyles } from "../constants/statusStyles";
+import { cn } from "cn";
+import { getPriorityStyles } from "../constants/priorityStyles";
 
 export default function LabOrdersTable() {
     const [search, setSearch] = useState("");
@@ -161,13 +166,31 @@ export default function LabOrdersTable() {
                                                 </td>
 
                                                 <td className="px-4 py-4 sm:px-5">
-                                                    <span className="font-medium">{order.priority}</span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className={cn(
+                                                            "font-medium capitalize p-3 text-md",
+                                                            getPriorityStyles(order.priority)
+                                                        )}
+                                                    >
+                                                        {formatLabel(order.priority)}
+                                                    </Badge>
                                                 </td>
 
-                                                <td className="px-4 py-4 sm:px-5">{order.status}</td>
+                                                <td className="px-4 py-4 sm:px-5">
+                                                    <Badge
+                                                        variant="outline"
+                                                        className={cn(
+                                                            "font-medium capitalize p-3 text-md",
+                                                            getStatusStyles(order.status)
+                                                        )}
+                                                    >
+                                                        {formatLabel(order.status)}
+                                                    </Badge>
+                                                </td>
 
                                                 <td className="whitespace-nowrap px-4 py-4 text-muted-foreground sm:px-5">
-                                                    {formatTime(order.created_at)}
+                                                    <DateTimeDisplay date={order.created_at} />
                                                 </td>
 
                                                 {/* action menu */}

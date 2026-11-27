@@ -4,6 +4,7 @@ import type {
 } from "../types";
 
 import OrderOverview from "./LabPanels/OrderOverview/OrderOverview";
+import LabHistoryTable from "./LabPanels/LabHistory/LabHistoryTable";
 
 interface LabTabsProps {
     order: OrderResponse;
@@ -25,18 +26,12 @@ export function getLabTabs({
             ),
         },
         {
-            value: "Lab history",
-            content: <div>Order History</div>,
-        },
-        {
-            value: "Record result",
-            content: <div>record result</div>,
-        },
-        {
-            value: "Update status",
-            content: <div>
-                update status
-            </div>
-        },
+            value: "lab history",
+            content: (
+                <LabHistoryTable 
+                    patientId={patient.id} 
+                />
+            ),
+        }
     ];
 }
