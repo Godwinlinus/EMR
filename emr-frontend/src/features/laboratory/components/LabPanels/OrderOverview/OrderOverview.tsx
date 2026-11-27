@@ -8,7 +8,11 @@ interface OrderOverviewProps {
     patient: Patient;
 }
 
-export default function OrderOverview({ order, patient }: OrderOverviewProps) {
+export default function OrderOverview({
+    order,
+    patient,
+}: OrderOverviewProps) {
+
     return (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             {/* Order information and timeline */}
@@ -18,8 +22,8 @@ export default function OrderOverview({ order, patient }: OrderOverviewProps) {
 
             {/* Test details */}
             <div className="xl:col-span-1">
-                <OrderTestDetails 
-                    order={order} 
+                <OrderTestDetails
+                    order={order}
                     patient={patient}
                 />
             </div>

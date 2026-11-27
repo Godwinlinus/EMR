@@ -4,7 +4,6 @@ import { useParams } from "react-router-dom";
 import Breadcrumb from "@/components/share/Breadcrumb";
 import PatientIdentityHeader from "@/features/patients/components/PatientIdentityHeader";
 import RecordTabs from "@/components/share/RecordNavigation";
-import { Button } from "@/components/ui/button";
 import { formatDate, formatLabel } from "@/components/share/Fomats";
 
 import {
@@ -13,12 +12,9 @@ import {
 } from "@/features/patients/utils/patientUtils";
 
 import { usePatient } from "@/features/patients";
-import { useHasAccess } from "@/hooks/useHasAccess";
 
-import { PERMISSIONS } from "@/constants/permissions";
 import { LAB_PATHS } from "../constants/labPaths";
 import { labOrderReviewOptions } from "../constants/labTabOptions";
-import { getLabOrderActions } from "../constants/orderActions";
 
 import { useLabOrder } from "../hooks/queries";
 import LabTabPanels from "../components/LabPanelsConfig";
@@ -26,15 +22,8 @@ import { getLabTabs } from "../components/LatTabsArray";
 import PatientIdentitySkeleton from "@/features/patients/skeletons/PatientIdentitySkeleton";
 import OrderOverviewSkeleton from "../components/LabPanels/OrderOverview/OverviewSkeleton";
 import ErrorState from "@/components/share/ErrorState";
-import { SUMMARY_STATUSES } from "../constants/summaryStatuses";
 
 const DEFAULT_TAB = "overview";
-type LabOrderStatus = Parameters<typeof getLabOrderActions>[0]["status"];
-
-const isLabOrderStatus = (
-    status: string | undefined,
-): status is LabOrderStatus =>
-    SUMMARY_STATUSES.includes(status as LabOrderStatus);
 
 const isValidId = (value: unknown): value is number =>
     typeof value === "number" && Number.isSafeInteger(value) && value > 0;
@@ -69,31 +58,6 @@ export default function LabOrderDetails() {
     // Patient identity
     const fullName = patient ? getPatientFullName(patient) : "";
     const initials = patient ? getPatientInitials(patient) : "";
-
-    // Permissions
-    const canViewResult = useHasAccess({
-        permissions: [PERMISSIONS.LAB_RESULTS_VIEW],
-    });
-
-    // Order actions
-    const status = order?.status;
-
-    const headerActions = useMemo(() => {
-        if (!isLabOrderStatus(status)) return [];
-
-        return getLabOrderActions({
-            orderId,
-            canViewResult,
-            status,
-        })
-            .filter((action) => action.visible)
-            .map(({ label, icon: Icon, variant, onClick }) => (
-                <Button key={label} variant={variant} onClick={onClick}>
-                    <Icon className="size-4" />
-                    {label}
-                </Button>
-            ));
-    }, [orderId, canViewResult, status]);
 
     // Build tabs only when both order and patient are available.
     const tabs = useMemo(
@@ -142,11 +106,6 @@ export default function LabOrderDetails() {
                     initials={initials}
                     formatDate={formatDate}
                     formatLabel={formatLabel}
-                    actions={ 
-                        <>
-                            {headerActions}
-                        </>
-                    }
                     prevNavAria="back to orders"
                     preNavTitle="Back to orders"
                     prevNavPath={LAB_PATHS.orders}

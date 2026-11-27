@@ -20,6 +20,7 @@ interface ActionCard {
     to?: string;
     onClick?: () => void;
     disabled?: boolean;
+    hidden?: boolean;
 }
 
 interface ActionDialogProps {
@@ -61,6 +62,8 @@ export default function ActionDialog({
     onOpenChange,
     contentClassName,
 }: ActionDialogProps) {
+    const visibleActionCards = actionCards?.filter((card) => !card.hidden) ?? [];
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogTrigger>
@@ -137,19 +140,16 @@ export default function ActionDialog({
                 )}
 
                 {/* Action cards */}
-                {actionCards && actionCards.length > 0 && (
+                {visibleActionCards.length > 0 && (
                     <div className="space-y-3 px-5 py-5 sm:px-6">
                         <div>
                             <h3 className="text-sm font-semibold">
-                                Available actions
-                            </h3>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
                                 Select an action to continue.
-                            </p>
+                            </h3>
                         </div>
 
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            {actionCards.map((card, index) => {
+                            {visibleActionCards.map((card, index) => {
                                 const className = cn(
                                     "group flex min-h-[76px] items-center gap-3 rounded-xl border bg-card p-3 text-left transition-all duration-200",
                                     "hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm",
