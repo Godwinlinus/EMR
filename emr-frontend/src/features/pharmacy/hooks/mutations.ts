@@ -2,13 +2,14 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { pharmacyApi } from "../api/pharmacy.api";
-import type { CreateInput, Cancel, PrescriptionStatus } from "../schemas/schema";
+import type { CreateInput, Cancel } from "../schemas/schema";
 import { useMutationWithIdempotency } from "@/hooks/useMutationWithIdempotency";
+import type { PharmParams } from "../types";
 
 export const pharmacyKeys = {
     all: ["pharmacy"] as const,
     listAll: (
-        params?: {status?: PrescriptionStatus; page?: number; limit?: number}
+        params?: PharmParams
     ) => [...pharmacyKeys.all, "list", params ] as const,
     detail: (id: number) => [...pharmacyKeys.all, "detail", id] as const,
     byPatient: (

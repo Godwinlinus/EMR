@@ -40,6 +40,9 @@ import LaboratoryOrdersDashboard from "@/features/laboratory/pages/LabOrdersDash
 import LaboratoryModule from "@/features/laboratory/pages/LobaratoryModulePgae";
 import PatientsListPage from "@/features/patients/pages/PatientListDashBoard";
 import LabOrderDetails from "@/features/laboratory/pages/LabOrderDetails";
+import { PHARM_PATHS } from "@/features/pharmacy/constants/pharmPaths";
+import PharmacyModule from "@/features/pharmacy/pages/PharmacyModulePgae";
+import PrescriptionDashboard from "@/features/pharmacy/pages/PrescriptionsDashboard";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -147,6 +150,15 @@ const router = createBrowserRouter([
                             },
                         ],
                     },
+
+                    // permission-gated: pharmacy
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.PHARMACY_PRESCRIPTIONS_VIEW]} />,
+                        children: [
+                            { path: PHARM_PATHS.pharmacy, element: <PharmacyModule />, handle: { title: "Pharm modules" } },
+                            { path: PHARM_PATHS.prescriptions, element: <PrescriptionDashboard />, handle: { title: "Prescriptions" } },
+                        ]
+                    }
                 ],
             },
         ],
