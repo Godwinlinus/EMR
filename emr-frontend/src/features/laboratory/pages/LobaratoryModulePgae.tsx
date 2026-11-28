@@ -4,7 +4,6 @@ import { FlaskConical } from "lucide-react";
 import { getLabModules } from "../constants/labModules";
 
 export default function LaboratoryModule() {
-
     const moduleState = getLabModules()
 
     return (
@@ -26,6 +25,5 @@ export default function LaboratoryModule() {
                 ))}
             </div>
         </div>
-
-    )
+    );
 }
