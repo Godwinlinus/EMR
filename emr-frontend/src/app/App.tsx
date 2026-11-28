@@ -16,12 +16,14 @@ import NotFoundPage from "@/pages/NotFoundPage";
 // navigation paths 
 import { LAB_PATHS } from "@/features/laboratory/constants/labPaths";
 import { PATIENT_PATHS } from "@/features/patients/constants/patientPaths";
+import { PHARM_PATHS } from "@/features/pharmacy/constants/pharmPaths";
 
 // Domain pages
 // 1: patients
 import CreatePatientPage from "@/features/patients/pages/CreatePatientPage";
 import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
 import PatientModule from "@/features/patients/pages/PatientsModulePage";
+import PatientsListPage from "@/features/patients/pages/PatientListDashBoard";
 
 // 2. admissions
 import AppointmentsListPage from "@/features/appointments/pages/AppointmentDashBaord";
@@ -38,11 +40,16 @@ import EncounterListPage from "@/features/encounters/pages/EncounterDashboard";
 // 5: laboratory
 import LaboratoryOrdersDashboard from "@/features/laboratory/pages/LabOrdersDashboard";
 import LaboratoryModule from "@/features/laboratory/pages/LobaratoryModulePgae";
-import PatientsListPage from "@/features/patients/pages/PatientListDashBoard";
 import LabOrderDetails from "@/features/laboratory/pages/LabOrderDetails";
-import { PHARM_PATHS } from "@/features/pharmacy/constants/pharmPaths";
+
+// 6: Pharmacy
 import PharmacyModule from "@/features/pharmacy/pages/PharmacyModulePgae";
 import PrescriptionDashboard from "@/features/pharmacy/pages/PrescriptionsDashboard";
+import { BILLING_PATHS } from "@/features/biling/constants/billingPaths";
+import BillingModule from "@/features/biling/pages/BillingModule";
+
+// 7. Billing
+
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -157,6 +164,14 @@ const router = createBrowserRouter([
                         children: [
                             { path: PHARM_PATHS.pharmacy, element: <PharmacyModule />, handle: { title: "Pharm modules" } },
                             { path: PHARM_PATHS.prescriptions, element: <PrescriptionDashboard />, handle: { title: "Prescriptions" } },
+                        ]
+                    },
+
+                    // permission-gated: Billing
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.BILLING_INVOICE_VIEW]} />,
+                        children: [
+                            { path: BILLING_PATHS.billing, element: <BillingModule />, handle: { title: "Billing modules" } },
                         ]
                     }
                 ],
