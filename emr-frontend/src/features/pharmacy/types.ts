@@ -19,3 +19,11 @@ export interface RescriptionResponse {
     created_at: string;
     updated_at: string;
 }
+
+export type PharmParams = {
+    page?: number;
+    limit?: number;
+    status?: PrescriptionStatus;
+    search?: string;
+    date?: string;
+};

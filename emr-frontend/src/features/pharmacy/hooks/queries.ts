@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { pharmacyKeys } from "./mutations";
 import { pharmacyApi } from "../api/pharmacy.api";
-import type { PrescriptionStatus } from "../schemas/schema";
+import { SUMMARY_STATUSES } from "../constants/summaryStatus";
+import type { PharmParams } from "../types";
 
 export function usePrescription(id: number, options?: { enabled?: boolean }) {
     return useQuery({
@@ -12,15 +13,26 @@ export function usePrescription(id: number, options?: { enabled?: boolean }) {
 }
 
 export function usePrescriptions(
-    params?: {
-        status?: PrescriptionStatus;
-        page?: number;
-        limit?: number;
-    }
+    params?: PharmParams
 ) {
     return useQuery({
         queryKey: pharmacyKeys.listAll(params),
         queryFn: () => pharmacyApi.allPrescriptions(params),
+    });
+}
+
+export function usePrescriptionCount() {
+    return useQueries({
+        queries: [undefined, ...SUMMARY_STATUSES].map((status) => ({
+            queryKey: pharmacyKeys.listAll({ status, limit: 1 }),
+            queryFn: () => pharmacyApi.allPrescriptions({ status, limit: 1 }),
+        })),
+        combine: (results) => ({
+            total: results[0].data?.meta.total,
+            pending: results[1].data?.meta.total,
+            dispensed: results[2].data?.meta.total,
+            cancelled: results[3].data?.meta.total,
+        }),
     });
 }
 
