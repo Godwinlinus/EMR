@@ -47,6 +47,7 @@ import PharmacyModule from "@/features/pharmacy/pages/PharmacyModulePgae";
 import PrescriptionDashboard from "@/features/pharmacy/pages/PrescriptionsDashboard";
 import { BILLING_PATHS } from "@/features/biling/constants/billingPaths";
 import BillingModule from "@/features/biling/pages/BillingModule";
+import InvoicesDashboard from "@/features/biling/pages/InvoiceDashboard";
 
 // 7. Billing
 
@@ -172,6 +173,7 @@ const router = createBrowserRouter([
                         element: <RequirePermission permissions={[PERMISSIONS.BILLING_INVOICE_VIEW]} />,
                         children: [
                             { path: BILLING_PATHS.billing, element: <BillingModule />, handle: { title: "Billing modules" } },
+                            { path: BILLING_PATHS.invoices, element: <InvoicesDashboard />, handle: { titile: "Invoices"} },
                         ]
                     }
                 ],

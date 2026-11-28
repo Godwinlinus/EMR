@@ -8,7 +8,7 @@ export function getBillingModules() {
             description: "Create, view and manage patient invoices.",
             icon: Receipt,
             iconClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-            path: BILLING_PATHS.billing,
+            path: BILLING_PATHS.invoices,
         },
         {
             label: "Payment collection",
