@@ -31,3 +31,11 @@ export interface PaymentResponse {
     received_by: number;
     received_at: string;
 }
+
+export type InvoiceParams = {
+    page?: number;
+    limit?: number;
+    status?: InvoiceStatus;
+    search?: string;
+    date?: string;
+};
