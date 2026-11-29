@@ -45,11 +45,25 @@ import LabOrderDetails from "@/features/laboratory/pages/LabOrderDetails";
 // 6: Pharmacy
 import PharmacyModule from "@/features/pharmacy/pages/PharmacyModulePgae";
 import PrescriptionDashboard from "@/features/pharmacy/pages/PrescriptionsDashboard";
+
+// 7. Billing
 import { BILLING_PATHS } from "@/features/biling/constants/billingPaths";
 import BillingModule from "@/features/biling/pages/BillingModule";
 import InvoicesDashboard from "@/features/biling/pages/InvoiceDashboard";
+// 8. Reports
+import { REPORT_PATHS } from "@/features/reports/constants/reportPaths";
+import ReportModules from "@/features/reports/pages/ReportModules";
+// 9. Inventory
+import { INVENTORY_PATHS } from "@/features/inventory/constants/inventoryPaths";
+import InventoryModules from "@/features/inventory/pages/InvetoryModule";
+import { BED_PATHS } from "@/features/admissions/constants/bedPaths";
+import BedModules from "@/features/admissions/pages/BedModule";
+import { ROLES_PATHS } from "@/features/roles/constants/rolesPath";
+import RoleModules from "@/features/roles/pages/RoleModules";
+import { USERS_PATHS } from "@/features/users/constants/userPaths";
+import UsersModules from "@/features/users/pages/UsersModules";
 
-// 7. Billing
+
 
 
 const router = createBrowserRouter([
@@ -134,7 +148,8 @@ const router = createBrowserRouter([
                     {
                         element: <RequirePermission permissions={[PERMISSIONS.USERS_VIEW]} />,
                         children: [
-                            { path: "/users", element: <UserListPage />, handle: { title: "Users" } },
+                            { path: USERS_PATHS.overview, element: <UsersModules />, handle: { title: "Users modules" } },
+                            { path: USERS_PATHS.allUsers, element: <UserListPage />, handle: { title: "All users" } },
                             { 
                                 element: <RequirePermission permissions={[PERMISSIONS.USERS_CREATE]} />,
                                 children: [ 
@@ -174,6 +189,39 @@ const router = createBrowserRouter([
                         children: [
                             { path: BILLING_PATHS.billing, element: <BillingModule />, handle: { title: "Billing modules" } },
                             { path: BILLING_PATHS.invoices, element: <InvoicesDashboard />, handle: { titile: "Invoices"} },
+                        ]
+                    },
+
+                    // permission-gated: reports
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]} />,
+                        children: [
+                            { path: REPORT_PATHS.reports, element: <ReportModules />, handle: { title: "Report modules" } },
+                        ]
+                    },
+
+                    // permission-gated: inventory
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.INVENTORY_ITEMS_VIEW]} />,
+                        children: [
+                            { path: INVENTORY_PATHS.inventory, element: <InventoryModules />, handle: { title: "Inventory modules" } },
+                        ]
+                    },
+
+                    // permission-gated: beds
+                    {
+                        // used permission related to the users since the backend doesn't support it now and only the admin supposed to manage both the users and the beds 
+                        element: <RequirePermission permissions={[PERMISSIONS.USERS_VIEW]} />,
+                        children: [
+                            { path: BED_PATHS.bedModules, element: <BedModules />, handle: { title: "Bed modules" } },
+                        ]
+                    },
+
+                    // permission-gated: roles
+                    {
+                        element: <RequirePermission permissions={[PERMISSIONS.ROLES_VIEW]} />,
+                        children: [
+                            { path: ROLES_PATHS.Modules, element: <RoleModules />, handle: { title: "Roles modules" } },
                         ]
                     }
                 ],

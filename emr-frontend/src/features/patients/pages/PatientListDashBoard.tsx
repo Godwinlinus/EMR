@@ -15,6 +15,7 @@ import PageHeader from "@/components/share/PageHeader";
 import { getPatientsSummaryStats } from "../constants/summaryStat";
 import { SummaryCard } from "@/components/share/SummaryCard";
 import PatientListTable from "../components/PatientListTable";
+import { PATIENT_PATHS } from "../constants/patientPaths";
 
 export default function PatientsListPage() {
     const navigate = useNavigate();
@@ -64,6 +65,9 @@ export default function PatientsListPage() {
                         Add patient
                     </Button>
                 )] : undefined}
+                prevNavAria="back to dashboard"
+                preNavTitle="Back to dashboar"
+                prevNavPath={PATIENT_PATHS.patients}
             />
 
             {/* Summary */}

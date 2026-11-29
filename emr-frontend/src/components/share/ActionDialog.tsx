@@ -142,11 +142,6 @@ export default function ActionDialog({
                 {/* Action cards */}
                 {visibleActionCards.length > 0 && (
                     <div className="space-y-3 px-5 py-5 sm:px-6">
-                        <div>
-                            <h3 className="text-sm font-semibold">
-                                Select an action to continue.
-                            </h3>
-                        </div>
 
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {visibleActionCards.map((card, index) => {
@@ -186,15 +181,16 @@ export default function ActionDialog({
                                 }
 
                                 return (
-                                    <button
+                                    <Button
                                         key={index}
                                         type="button"
+                                        variant="outline"
                                         disabled={card.disabled}
                                         onClick={card.onClick}
                                         className={className}
                                     >
                                         {content}
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>
