@@ -3,6 +3,9 @@ import { usePatientSearch } from "../hooks/queries";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import {
+    ArchiveIcon,
+    Book,
+    Edit,
     Phone,
     UserRound,
 } from "lucide-react";
@@ -16,6 +19,8 @@ import TableHeader from "@/components/share/TableHeader";
 import { columns } from "../constants/patientsTableColumns";
 import ActionDialog from "@/components/share/ActionDialog";
 import { PAGE_SIZE } from "@/constants/pageSize";
+import { useHasAccess } from "@/hooks/useHasAccess";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export default function PatientListTable() {
     
@@ -23,6 +28,16 @@ export default function PatientListTable() {
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [includeArchived, setIncludeArchived] = useState(false);
     const [page, setPage] = useState(1);
+
+    const canUpdate = useHasAccess({
+        permissions: [PERMISSIONS.PATIENTS_UPDATE]
+    });
+    const canArchive =  useHasAccess({
+        permissions: [PERMISSIONS.PATIENTS_ARCHIVE]
+    });
+    const canCreateAppointment =  useHasAccess({
+        permissions: [PERMISSIONS.APPOINTMENTS_CREATE]
+    });
 
     useEffect(() => {
         const timeout = setTimeout(
@@ -232,12 +247,25 @@ export default function PatientListTable() {
                                                         description="Select an action to proceed"
                                                         actionCards={[
                                                             {
-                                                                content: "Edit Patient details",
-                                                                
-                                                                to: `/patients/${patient.id}`,
-                                                            }
+                                                                content: "Book appointment",
+                                                                hidden: !canCreateAppointment && isArchived,
+                                                                onClick: () => {},
+                                                                icon: <Book />,
+                                                            },
+                                                            {
+                                                                content: "Edit record",
+                                                                hidden: !canUpdate && isArchived,
+                                                                to: "",
+                                                                icon: <Edit />,
+                                                            },
+                                                            {
+                                                                content: "Archive",
+                                                                hidden: !canArchive && isArchived,
+                                                                to:"",
+                                                                icon: <ArchiveIcon />,
+                                                            },
                                                         ]}
-                                                    />
+                                                />
                                                 </td>
                                             </tr>
                                         );

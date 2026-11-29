@@ -7,21 +7,25 @@ import { PERMISSIONS } from "@/constants/permissions";
 
 import {
     LayoutDashboard,
-    UsersRound,
-    UserRound,
-    Bed,
-    Pill,
-    FlaskConical,
-    Receipt,
+    ContactRound,
     CalendarDays,
-    ShieldCheck,
-    Package,
-    BarChart3,
-    LogOut,
+    Receipt,
+    Ambulance,
     Stethoscope,
+    BedDouble,
+    Pill,
+    TestTubeDiagonal,
+    Boxes,
+    UsersRound,
+    UserCog,
+    ShieldCheck,
+    Bed,
+    PackageCheck,
+    ChartNoAxesCombined,
     Activity,
     ChevronRight,
     LoaderCircle,
+    LogOut,
 } from "lucide-react";
 
 import {
@@ -41,6 +45,12 @@ import {
 
 import NotificationBell from "@/features/notifcations/components/NotificationBell";
 import useNotificationSocket from "@/features/notifcations/hooks/useNotificationSocket";
+import { BED_PATHS } from "@/features/admissions/constants/bedPaths";
+import { ROLES_PATHS } from "@/features/roles/constants/rolesPath";
+import { USERS_PATHS } from "@/features/users/constants/userPaths";
+import { PHARM_PATHS } from "@/features/pharmacy/constants/pharmPaths";
+import { LAB_PATHS } from "@/features/laboratory/constants/labPaths";
+import { INVENTORY_PATHS } from "@/features/inventory/constants/inventoryPaths";
 
 type NavigationItem = {
     title: string;
@@ -147,12 +157,12 @@ export default function AppLayout() {
             ],
         },
         {
-            label: "Clinical care",
+            label: "Reception",
             items: [
                 {
                     title: "Patients",
                     url: "/patients",
-                    icon: UserRound,
+                    icon: ContactRound,
                     visible: canViewPatients,
                 },
                 {
@@ -162,16 +172,43 @@ export default function AppLayout() {
                     visible: canViewAppointments,
                 },
                 {
-                    title: "Admissions",
-                    url: "/admissions",
-                    icon: Bed,
-                    visible: canViewAdmissions,
+                    title: "Billing",
+                    url: "/billing",
+                    icon: Receipt,
+                    visible: canViewBilling,
                 },
+            ],
+        },
+        {
+            label: "Emergency services",
+            items: [
                 {
-                    title: "Encounters",
+                    title: "A&E",
                     url: "/encounters",
-                    icon: Stethoscope,
+                    icon: Ambulance,
                     visible: canViewEncounters,
+                },
+            ],
+        },
+        {
+            label: "Clinic",
+            items: [
+                {
+                    title: "OPD",
+                    url: "/appointments",
+                    icon: Stethoscope,
+                    visible: canViewAppointments,
+                },
+            ],
+        },
+        {
+            label: "Wards",
+            items: [
+                {
+                    title: "General ward",
+                    url: "/admissions",
+                    icon: BedDouble,
+                    visible: canViewAdmissions,
                 },
             ],
         },
@@ -180,38 +217,21 @@ export default function AppLayout() {
             items: [
                 {
                     title: "Pharmacy",
-                    url: "/pharmacy",
+                    url: PHARM_PATHS.pharmacy,
                     icon: Pill,
                     visible: canViewPharmacy,
                 },
                 {
                     title: "Laboratory",
-                    url: "/laboratory",
-                    icon: FlaskConical,
+                    url: LAB_PATHS.laboratory,
+                    icon: TestTubeDiagonal,
                     visible: canViewLaboratory,
                 },
                 {
-                    title: "Billing",
-                    url: "/billing",
-                    icon: Receipt,
-                    visible: canViewBilling,
-                },
-                {
                     title: "Inventory",
-                    url: "/inventory",
-                    icon: Package,
+                    url: INVENTORY_PATHS.inventory,
+                    icon: Boxes,
                     visible: canViewInventory,
-                },
-            ],
-        },
-        {
-            label: "Insights",
-            items: [
-                {
-                    title: "Reports",
-                    url: "/reports",
-                    icon: BarChart3,
-                    visible: canViewReports,
                 },
             ],
         },
@@ -219,16 +239,40 @@ export default function AppLayout() {
             label: "Administration",
             items: [
                 {
-                    title: "Users",
-                    url: "/users",
+                    title: "Manage Patients",
+                    url: "/patients",
                     icon: UsersRound,
+                    visible: canViewPatients,
+                },
+                {
+                    title: "Manage Users",
+                    url: USERS_PATHS.overview,
+                    icon: UserCog,
                     visible: canViewUsers,
                 },
                 {
                     title: "Roles & permissions",
-                    url: "/roles",
+                    url: ROLES_PATHS.Modules,
                     icon: ShieldCheck,
                     visible: canViewRoles,
+                },
+                {
+                    title: "Manage Beds & Wards",
+                    url: BED_PATHS.bedModules,
+                    icon: Bed,
+                    visible: canViewRoles,
+                },
+                {
+                    title: "Manage Inventory",
+                    url: "/inventory",
+                    icon: PackageCheck,
+                    visible: canViewInventory,
+                },
+                {
+                    title: "Reports",
+                    url: "/reports",
+                    icon: ChartNoAxesCombined,
+                    visible: canViewReports,
                 },
             ],
         },
