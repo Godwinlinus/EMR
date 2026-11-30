@@ -47,6 +47,7 @@ export default function PatientReport() {
                     <SummaryCard
                         key={stat.label}
                         {...stat}
+                        value={typeof stat.value === "number" ? stat.value : Number(stat.value) || 0}
                     />
                 ))}
             </div>

@@ -1,19 +1,25 @@
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
-import { Bar, BarChart, XAxis, YAxis, CartesianGrid } from "recharts";
+import { Bar, BarChart, Cell, CartesianGrid, XAxis, YAxis } from "recharts";
 
-export function BarSummary({ data }: { data: { name: string; value: number }[] }) {
+interface Row { name: string; value: number; fill?: string }
+
+export function BarSummary({ data }: { data: Row[] }) {
     if (!data.length) return <EmptyChart />;
-    const config = { value: { label: "Count", color: "var(--chart-1)" } } satisfies ChartConfig;
+    const config = { value: { label: "Appointments", color: "var(--chart-1)" } } satisfies ChartConfig;
 
     return (
         <ChartContainer config={config} className="h-64 w-full">
-        <BarChart data={data} layout="vertical" margin={{ left: 8 }}>
-            <CartesianGrid horizontal={false} />
-            <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} width={90} />
-            <XAxis type="number" allowDecimals={false} hide />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="value" fill="var(--color-value)" radius={4} />
-        </BarChart>
+            <BarChart accessibilityLayer data={data} layout="vertical" margin={{ left: 8 }}>
+                <CartesianGrid horizontal={false} />
+                <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} width={90} />
+                <XAxis type="number" allowDecimals={false} hide />
+                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                <Bar dataKey="value" radius={4}>
+                    {data.map((d) => (
+                        <Cell key={d.name} fill={d.fill ?? "var(--color-value)"} />
+                    ))}
+                </Bar>
+            </BarChart>
         </ChartContainer>
     );
 }
