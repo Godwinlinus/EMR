@@ -59,6 +59,7 @@ import BedModules from "@/features/admissions/pages/BedModule";
 import { ROLES_PATHS } from "@/features/roles/constants/rolesPath";
 import RoleModules from "@/features/roles/pages/RoleModules";
 import ReportOverview from "@/features/reports/pages/ReportOverview";
+import PatientReport from "@/features/reports/pages/PatientReport";
 
 
 
@@ -195,6 +196,7 @@ const router = createBrowserRouter([
                         children: [
                             { path: REPORT_PATHS.reports, element: <ReportModules />, handle: { title: "Report modules" } },
                             { path: REPORT_PATHS.overView, element: <ReportOverview />, handle: { title: "Report overview" } },
+                            { path: REPORT_PATHS.patients, element: <PatientReport />, handle: { title: "Patient report" } },
                         ]
                     },
 
