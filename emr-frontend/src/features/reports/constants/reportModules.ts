@@ -14,7 +14,7 @@ export function getReportModules() {
             description: "Get a consolidated overview of patient activity, appointments, and hospital revenue.",
             icon: LayoutDashboard,
             iconClass: "bg-blue-100 text-blue-600",
-            path: REPORT_PATHS.reports,
+            path: REPORT_PATHS.overView,
         },
         {
             label: "Patient reports",

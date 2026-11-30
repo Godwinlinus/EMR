@@ -5,11 +5,11 @@ import type {
     PatientsSummary,
     AppointmentsSummary,
     RevenueSummary,
-    DateRange,
+    ReportRange,
 } from "../types";
 
 export const reportsApi = {
-    patientsSummary: (params: DateRange) =>
+    patientsSummary: (params: ReportRange) =>
         apiClient.get<PatientsSummary>(
             API_ENDPOINTS.reports.patientsSummary,
             {params : {
@@ -18,7 +18,7 @@ export const reportsApi = {
             }}
         ),
 
-    appointmentsSummary: (params: DateRange) =>
+    appointmentsSummary: (params: ReportRange) =>
         apiClient.get<AppointmentsSummary>(
             API_ENDPOINTS.reports.appointmentsSummary,
             {params : {
@@ -27,7 +27,7 @@ export const reportsApi = {
             }}
         ),
 
-    revenueSummary: (params: DateRange) =>
+    revenueSummary: (params: ReportRange) =>
         apiClient.get<RevenueSummary>(
             API_ENDPOINTS.reports.revenueSummary,
             {params : {

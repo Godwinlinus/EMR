@@ -15,7 +15,7 @@ export interface RevenueSummary {
     collected_by_method: Record<string, number>;
 }
 
-export interface DateRange {
+export interface ReportRange {
     from: string;
     to: string;
 }

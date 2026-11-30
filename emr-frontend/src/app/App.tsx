@@ -24,28 +24,24 @@ import CreatePatientPage from "@/features/patients/pages/CreatePatientPage";
 import PatientDetailPage from "@/features/patients/pages/PatientDetailPage";
 import PatientModule from "@/features/patients/pages/PatientsModulePage";
 import PatientsListPage from "@/features/patients/pages/PatientListDashBoard";
-
 // 2. admissions
 import AppointmentsListPage from "@/features/appointments/pages/AppointmentDashBaord";
 import AdmissionsListPage from "@/features/admissions/pages/AdmissionListDashboard";
-
 // 3. users
 import UserListPage from "@/features/users/pages/UsersDashboard";
 import CreateUserDialogue from "@/features/users/pages/CreateUserDialogue";
-
+import { USERS_PATHS } from "@/features/users/constants/userPaths";
+import UsersModules from "@/features/users/pages/UsersModules";
 // 4: encounter
 import CreateEncounterPage from "@/features/encounters/components/CreateEcounterDialog";
 import EncounterListPage from "@/features/encounters/pages/EncounterDashboard";
-
 // 5: laboratory
 import LaboratoryOrdersDashboard from "@/features/laboratory/pages/LabOrdersDashboard";
 import LaboratoryModule from "@/features/laboratory/pages/LobaratoryModulePgae";
 import LabOrderDetails from "@/features/laboratory/pages/LabOrderDetails";
-
 // 6: Pharmacy
 import PharmacyModule from "@/features/pharmacy/pages/PharmacyModulePgae";
 import PrescriptionDashboard from "@/features/pharmacy/pages/PrescriptionsDashboard";
-
 // 7. Billing
 import { BILLING_PATHS } from "@/features/biling/constants/billingPaths";
 import BillingModule from "@/features/biling/pages/BillingModule";
@@ -56,12 +52,13 @@ import ReportModules from "@/features/reports/pages/ReportModules";
 // 9. Inventory
 import { INVENTORY_PATHS } from "@/features/inventory/constants/inventoryPaths";
 import InventoryModules from "@/features/inventory/pages/InvetoryModule";
+// 10. Beds
 import { BED_PATHS } from "@/features/admissions/constants/bedPaths";
 import BedModules from "@/features/admissions/pages/BedModule";
+// 11/ Roles
 import { ROLES_PATHS } from "@/features/roles/constants/rolesPath";
 import RoleModules from "@/features/roles/pages/RoleModules";
-import { USERS_PATHS } from "@/features/users/constants/userPaths";
-import UsersModules from "@/features/users/pages/UsersModules";
+import ReportOverview from "@/features/reports/pages/ReportOverview";
 
 
 
@@ -197,6 +194,7 @@ const router = createBrowserRouter([
                         element: <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]} />,
                         children: [
                             { path: REPORT_PATHS.reports, element: <ReportModules />, handle: { title: "Report modules" } },
+                            { path: REPORT_PATHS.overView, element: <ReportOverview />, handle: { title: "Report overview" } },
                         ]
                     },
 
