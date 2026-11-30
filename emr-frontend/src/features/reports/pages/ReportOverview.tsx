@@ -23,7 +23,11 @@ export default function ReportOverview() {
     const appointments = useAppointmentsSummary(range);
     const revenue = useRevenueSummary(range);
 
-    const summaryStats = getReportSummaryStats(patients, appointments, revenue);
+    const summaryStats = getReportSummaryStats(
+        patients,
+        appointments as unknown as Parameters<typeof getReportSummaryStats>[1],
+        revenue
+    );
 
     const visibleStats = summaryStats.filter((stat) =>
         ["total-patients", "total-appointments", "total-invoiced", "total-collected", "outstanding-balance"].includes(stat.id)
@@ -46,7 +50,7 @@ export default function ReportOverview() {
 
             <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
                 {visibleStats.map((stat) => (
-                    <SummaryCard key={stat.label} {...stat} />
+                    <SummaryCard key={stat.label} {...stat} value={Number(stat.value)} />
                 ))}
             </div>
 

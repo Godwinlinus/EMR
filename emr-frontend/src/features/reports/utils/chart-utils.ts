@@ -4,14 +4,17 @@ export const toSeries = (rec: Record<string, number> = {}) =>
 export const formatMoney = (n: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
 
+// utils/chart-utils.ts
+const humanize = (s: string) =>
+    s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
 export const toBreakdown = (rec: Record<string, number> = {}, total: number) => {
-    const rows = Object.entries(rec).map(([name, value]) => ({
-        name: name.charAt(0).toUpperCase() + name.slice(1),
+    const rows = Object.entries(rec).map(([key, value]) => ({
+        name: humanize(key),
         value,
         percent: total > 0 ? Math.round((value / total) * 100) : 0,
     }));
 
-    // by_gender may not add up to total (null/unspecified genders)
     const known = rows.reduce((sum, r) => sum + r.value, 0);
     if (total > known) {
         rows.push({

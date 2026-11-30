@@ -4,6 +4,9 @@ import {
     UserRound,
     UserRoundCheck,
     CalendarCheck,
+    CalendarCheck2,
+    CalendarX,
+    Percent,
     Receipt,
     Wallet,
     Clock3,
@@ -32,6 +35,7 @@ type RevenueCounts = {
 type AppointmentSummary = {
     total: number;
     by_status: Record<string, number>;
+    completionRate: number;
 };
 
 export function getReportSummaryStats(
@@ -39,6 +43,20 @@ export function getReportSummaryStats(
     appointments?: QueryState<AppointmentSummary>,
     revenue?: QueryState<RevenueCounts>,
 ) {
+    const completed =
+        appointments?.data?.by_status?.completed ?? 0;
+
+    const cancelled =
+        appointments?.data?.by_status?.cancelled ?? 0;
+
+    const noShow =
+        appointments?.data?.by_status?.no_show ?? 0;
+
+    const missed = cancelled + noShow;
+
+    const completionRate =
+        appointments?.data?.completionRate ?? 0;
+
     return [
         {
             id: "total-patients",
@@ -75,6 +93,33 @@ export function getReportSummaryStats(
             description: "Total appointments recorded",
             icon: CalendarCheck,
             iconClass: "text-violet-600 bg-violet-100",
+        },
+        {
+            id: "completed-appointments",
+            label: "Completed",
+            value: completed,
+            loading: appointments?.isLoading,
+            description: "Total appointments successfully completed",
+            icon: CalendarCheck2,
+            iconClass: "text-emerald-600 bg-emerald-100",
+        },
+        {
+            id: "missed-appointments",
+            label: "Missed",
+            value: missed,
+            loading: appointments?.isLoading,
+            description: "Total cancelled and no-show appointments",
+            icon: CalendarX,
+            iconClass: "text-rose-600 bg-rose-100",
+        },
+        {
+            id: "appointment-completion-rate",
+            label: "Completion Rate",
+            value: `${completionRate}%`,
+            loading: appointments?.isLoading,
+            description: "Percentage of appointments successfully completed",
+            icon: Percent,
+            iconClass: "text-teal-600 bg-teal-100",
         },
         {
             id: "total-invoiced",

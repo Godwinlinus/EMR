@@ -55,14 +55,14 @@ import InventoryModules from "@/features/inventory/pages/InvetoryModule";
 // 10. Beds
 import { BED_PATHS } from "@/features/admissions/constants/bedPaths";
 import BedModules from "@/features/admissions/pages/BedModule";
-// 11/ Roles
+// 11. Roles
 import { ROLES_PATHS } from "@/features/roles/constants/rolesPath";
 import RoleModules from "@/features/roles/pages/RoleModules";
+// 12. Reports
 import ReportOverview from "@/features/reports/pages/ReportOverview";
 import PatientReport from "@/features/reports/pages/PatientReport";
-
-
-
+import RevenueReport from "@/features/reports/pages/RevenueReport";
+import AppointmentReport from "@/features/reports/pages/AppointmentReport";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -197,6 +197,8 @@ const router = createBrowserRouter([
                             { path: REPORT_PATHS.reports, element: <ReportModules />, handle: { title: "Report modules" } },
                             { path: REPORT_PATHS.overView, element: <ReportOverview />, handle: { title: "Report overview" } },
                             { path: REPORT_PATHS.patients, element: <PatientReport />, handle: { title: "Patient report" } },
+                            { path: REPORT_PATHS.revenue, element: <RevenueReport />, handle: { title: "Revenue report" } },
+                            { path: REPORT_PATHS.appointments, element: <AppointmentReport />, handle: { title: "Appointment report" } },
                         ]
                     },
 
