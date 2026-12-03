@@ -63,6 +63,7 @@ import ReportOverview from "@/features/reports/pages/ReportOverview";
 import PatientReport from "@/features/reports/pages/PatientReport";
 import RevenueReport from "@/features/reports/pages/RevenueReport";
 import AppointmentReport from "@/features/reports/pages/AppointmentReport";
+import InventoryOverview from "@/features/inventory/pages/InventoryOverview";
 
 const router = createBrowserRouter([
     // --- Public routes ---
@@ -207,6 +208,7 @@ const router = createBrowserRouter([
                         element: <RequirePermission permissions={[PERMISSIONS.INVENTORY_ITEMS_VIEW]} />,
                         children: [
                             { path: INVENTORY_PATHS.inventory, element: <InventoryModules />, handle: { title: "Inventory modules" } },
+                            { path: INVENTORY_PATHS.overview, element: <InventoryOverview />, handle: { title: "Inventory overview" } },
                         ]
                     },
 

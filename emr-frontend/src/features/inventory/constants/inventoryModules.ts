@@ -16,7 +16,7 @@ export function getInventoryModules() {
             description: "Inventory dashboard and stock insights",
             icon: LayoutDashboard,
             iconClass: "bg-blue-100 text-blue-600",
-            path: INVENTORY_PATHS.inventory,
+            path: INVENTORY_PATHS.overview,
         },
         {
             label: "Inventory Items",

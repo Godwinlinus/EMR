@@ -1,9 +1,12 @@
 
 import { CalendarDays } from "lucide-react";
+import { Skeleton } from "../ui/skeleton";
 
 type SummaryCardProps = {
     label: string;
     value?: number;
+    loading?: boolean;
+    error?: boolean;
     description: string;
     icon: typeof CalendarDays;
     iconClass: string;
@@ -12,6 +15,8 @@ type SummaryCardProps = {
 export function SummaryCard({
     label,
     value,
+    loading,
+    error,
     description,
     icon: Icon,
     iconClass,
@@ -36,16 +41,13 @@ export function SummaryCard({
                         {label}
                     </p>
 
-                    <p
-                        className="
-                            mt-2 text-2xl font-semibold
-                            leading-none tracking-tight
-                            tabular-nums text-foreground
-                            sm:text-3xl
-                        "
-                    >
-                        {value ?? "—"}
-                    </p>
+                    {loading ? (
+                        <Skeleton className="mt-2 h-7 w-16 sm:h-8" />
+                    ) : (
+                        <p className="mt-2 text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground sm:text-3xl">
+                            {error || value === undefined ? "—" : value}
+                        </p>
+                    )}
                 </div>
 
                 <div
