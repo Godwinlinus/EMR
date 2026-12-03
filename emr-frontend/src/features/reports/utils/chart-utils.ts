@@ -4,7 +4,6 @@ export const toSeries = (rec: Record<string, number> = {}) =>
 export const formatMoney = (n: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
 
-// utils/chart-utils.ts
 const humanize = (s: string) =>
     s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -26,3 +25,12 @@ export const toBreakdown = (rec: Record<string, number> = {}, total: number) => 
 
     return rows.sort((a, b) => b.value - a.value);
 };
+
+export const countBy = <T,>(rows: T[], key: (row: T) => string) =>
+    toSeries(
+        rows.reduce<Record<string, number>>((acc, row) => {
+            const k = key(row);
+            acc[k] = (acc[k] ?? 0) + 1;
+            return acc;
+        }, {}),
+    ).sort((a, b) => b.value - a.value);

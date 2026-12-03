@@ -21,3 +21,11 @@ export interface MovementResponse {
     performed_by: number;
     created_at: string;
 }
+
+//  this is a placeolder pending when the backend will the correponding endpoints
+export interface InventorySummary {
+    total_items: number;
+    low_stock: number;
+    out_of_stock: number;
+    by_category: Record<string, number>;
+}

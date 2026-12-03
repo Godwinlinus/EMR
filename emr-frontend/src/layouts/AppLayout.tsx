@@ -20,7 +20,6 @@ import {
     UserCog,
     ShieldCheck,
     Bed,
-    PackageCheck,
     ChartNoAxesCombined,
     Activity,
     ChevronRight,
@@ -227,12 +226,6 @@ export default function AppLayout() {
                     icon: TestTubeDiagonal,
                     visible: canViewLaboratory,
                 },
-                {
-                    title: "Inventory",
-                    url: INVENTORY_PATHS.inventory,
-                    icon: Boxes,
-                    visible: canViewInventory,
-                },
             ],
         },
         {
@@ -263,9 +256,9 @@ export default function AppLayout() {
                     visible: canViewRoles,
                 },
                 {
-                    title: "Manage Inventory",
-                    url: "/inventory",
-                    icon: PackageCheck,
+                    title: "Inventory",
+                    url: INVENTORY_PATHS.inventory,
+                    icon: Boxes,
                     visible: canViewInventory,
                 },
                 {

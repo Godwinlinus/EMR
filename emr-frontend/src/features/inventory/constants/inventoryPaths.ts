@@ -1,6 +1,6 @@
 export const INVENTORY_PATHS = {
     inventory: "/inventory",
-    overview: "/inventory//overview",
+    overview: "/inventory/overview",
     items: "inventory/items",
     item: "/items/:id", 
     stockMovements: "/inventory/movements",
